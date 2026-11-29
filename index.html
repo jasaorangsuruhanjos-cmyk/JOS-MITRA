@@ -947,4 +947,42 @@ if('serviceWorker' in navigator){
       .catch(error=>console.error('Service Worker JOS Mitra:',error));
   });
 }
-</script></body></html>
+</script>
+<!-- JOS CHAT UNREAD INDICATOR -->
+<style>
+.jos-chat-unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;margin-left:8px;border-radius:999px;background:#e32636;color:#fff;font-size:11px;font-weight:900;line-height:20px;box-shadow:0 2px 7px #b21d2a55;vertical-align:middle}
+.jos-chat-unread-badge[hidden]{display:none!important}
+</style>
+<script id="jos-chat-unread-indicator">
+(function(){
+ const ROLE='mitra',ENV='production',URL='https://aqhfkcdglfijdtsgyzmq.supabase.co',KEY='sb_publishable_Ymh1RsVe9Ba9No27l58jGA_hpD04lSw',STORE='jos-mitra-auth';
+ const db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:STORE}});
+ const seenKey=id=>'jos-chat-read-'+ROLE+'-'+id;
+ const links=()=>[...document.querySelectorAll('a[href*="order-chat.html"][href*="order_id="]')];
+ const ids=()=>[...new Set(links().map(a=>{try{return new URL(a.href,location.href).searchParams.get('order_id')}catch(e){return null}}).filter(Boolean))];
+ async function refresh(){
+  const orderIds=ids();if(!orderIds.length)return;
+  const {data,error}=await db.from('jos_order_chat_messages').select('id,order_id,created_at').eq('environment',ENV).eq('is_blocked',false).neq('sender_role',ROLE).in('order_id',orderIds).order('created_at',{ascending:false}).limit(500);
+  if(error){console.warn('Badge pesan JOS belum dapat dimuat:',error.message);return;}
+  const counts=new Map();
+  for(const row of data||[]){
+   const readAt=localStorage.getItem(seenKey(row.order_id))||'1970-01-01T00:00:00.000Z';
+   if(new Date(row.created_at).getTime()>new Date(readAt).getTime())counts.set(String(row.order_id),(counts.get(String(row.order_id))||0)+1);
+  }
+  for(const a of links()){
+   let id;try{id=new URL(a.href,location.href).searchParams.get('order_id')}catch(e){continue;}
+   let badge=a.querySelector('.jos-chat-unread-badge');
+   if(!badge){badge=document.createElement('span');badge.className='jos-chat-unread-badge';badge.setAttribute('aria-label','Pesan belum dibaca');a.appendChild(badge);}
+   const count=counts.get(String(id))||0;badge.hidden=count===0;badge.textContent=count>99?'99+':String(count);
+  }
+ }
+ let timer;const schedule=()=>{clearTimeout(timer);timer=setTimeout(refresh,250)};
+ const observer=new MutationObserver(schedule);observer.observe(document.body,{childList:true,subtree:true});
+ const channel=db.channel('jos-chat-unread-'+ROLE+'-'+Math.random().toString(36).slice(2))
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'jos_order_chat_messages',filter:'environment=eq.production'},row=>{if(row.new&&row.new.sender_role!==ROLE)schedule();})
+  .subscribe();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+ refresh();
+})();
+</script>
+</body></html>

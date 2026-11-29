@@ -34,7 +34,10 @@ video.media-preview{width:250px;background:#15283a}
 .form button{border:0;border-radius:12px;background:var(--blue);color:#fff;padding:0 16px;font-size:12px;font-weight:850}
 .form button:disabled,.toolbtn:disabled{opacity:.5}
 .login-note{margin:auto;padding:22px;text-align:center;font-size:13px;line-height:1.6;color:#60768b}
-.login-note a{display:inline-block;margin-top:12px;border-radius:11px;background:var(--blue);color:#fff;padding:11px 18px;text-decoration:none;font-weight:800}\n#josIncomingMessageToast{display:none;position:fixed;z-index:99999;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);width:min(92vw,460px);padding:12px 15px;border-radius:14px;background:#073f76;color:#fff;box-shadow:0 8px 28px #102b4b55;font-size:13px;font-weight:800}\n#josIncomingMessageToast.show{display:block;animation:josToastIn .2s ease-out}\n@keyframes josToastIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+.login-note a{display:inline-block;margin-top:12px;border-radius:11px;background:var(--blue);color:#fff;padding:11px 18px;text-decoration:none;font-weight:800}
+#josIncomingMessageToast{display:none;position:fixed;z-index:99999;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);width:min(92vw,460px);padding:12px 15px;border-radius:14px;background:#073f76;color:#fff;box-shadow:0 8px 28px #102b4b55;font-size:13px;font-weight:800}
+#josIncomingMessageToast.show{display:block;animation:josToastIn .2s ease-out}
+@keyframes josToastIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
 @media(min-width:621px){body{padding:18px 0}.chat-app{height:calc(100dvh - 36px);border-radius:20px;overflow:hidden}}
 </style>
 </head>
@@ -44,7 +47,8 @@ video.media-preview{width:250px;background:#15283a}
 <button class="back" id="back" type="button" aria-label="Kembali">‹</button>
 <div class="brand"><strong id="chatTitle">Chat Pesanan JOS</strong><small id="chatSubtitle">Pesan hanya untuk peserta pesanan ini</small></div>
 </header>
-<div class="order-info" id="orderInfo">Memeriksa pesanan...</div>\n<div id="josIncomingMessageToast" role="status" aria-live="polite"></div>
+<div class="order-info" id="orderInfo">Memeriksa pesanan...</div>
+<div id="josIncomingMessageToast" role="status" aria-live="polite"></div>
 <div id="messages"><div class="welcome"><b>💬 Chat Pesanan</b>Silakan tunggu, percakapan sedang dimuat.</div></div>
 <div class="notice" id="closedNotice">Pesanan ini sudah ditutup. Chat tidak dapat digunakan lagi.</div>
 <div class="status" id="status">Menghubungkan chat...</div>
@@ -60,7 +64,7 @@ video.media-preview{width:250px;background:#15283a}
 <button id="send" type="submit">Kirim</button>
 </form>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
 <script>
 (function(){
@@ -74,6 +78,13 @@ const role=params.get('role')||'';
 const environment='production';
 const validUuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const $=id=>document.getElementById(id);
+if(!window.supabase||typeof window.supabase.createClient!=='function'){
+ $('orderInfo').textContent='Library chat gagal dimuat dari jaringan.';
+ $('messages').textContent='Percakapan belum dapat dibuka. Periksa koneksi internet lalu muat ulang halaman.';
+ $('status').textContent='Koneksi chat gagal. Coba muat ulang.';
+ $('status').style.color='#a12626';
+ return;
+}
 const dbs={
  customer:window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'jos-customer-auth'}}),
  mitra:window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'jos-mitra-auth'}})
@@ -159,9 +170,12 @@ async function loadMessages(){
   .eq('order_id',orderId).eq('environment',environment).eq('is_blocked',false)
   .order('created_at',{ascending:true}).limit(300);
  if(error)throw error;
- for(const row of (data||[]))await displayRow(row);\n markChatRead(new Date().toISOString());
+ for(const row of (data||[]))await displayRow(row);
+ markChatRead(new Date().toISOString());
  if(!(data||[]).length){const w=document.createElement('div');w.className='welcome';const b=document.createElement('b');b.textContent='💬 Mulai percakapan';w.append(b,document.createTextNode('Gunakan chat ini untuk koordinasi pekerjaan.'));$('messages').append(w);}
  $('messages').scrollTop=$('messages').scrollHeight;
+ // Tandai pesan sampai waktu ini sudah dibuka agar badge pesan baru dapat direset.
+ try{localStorage.setItem('jos-chat-read-'+role+'-'+orderId,new Date().toISOString());}catch(_){}
 }
 function subscribe(){
  channel=db.channel('jos-order-chat-'+environment+'-'+orderId)
@@ -171,7 +185,10 @@ function subscribe(){
   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'orders',filter:'id=eq.'+orderId},payload=>{
    if(payload.new&&isClosed(payload.new.status))closeChat('Pesanan sudah selesai atau dibatalkan. Chat dinonaktifkan.');
   })
-  .subscribe();
+  .subscribe((state)=>{
+   if(state==='SUBSCRIBED')setStatus('Terhubung • Menunggu pesan baru.');
+   else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED')setStatus('Koneksi realtime terputus. Memuat ulang pesan secara berkala...',true);
+  });
 }
 async function uploadFile(file,path){
  const {data,error}=await db.auth.getSession();if(error)throw error;
@@ -289,7 +306,20 @@ $('locationBtn').addEventListener('click',async()=>{
  catch(e){setStatus('Lokasi belum dapat dikirim: '+(e.message||e),true);}
 });
 $('form').addEventListener('submit',e=>{e.preventDefault();const value=$('message').value.trim();if(value)sendPayload({message:value});});
-start().catch(e=>{showLogin('Chat tidak dapat dibuka: '+(e.message||'Periksa akun dan status pesanan.'));setStatus('Chat tidak dapat dibuka.',true);});
+const startupWatchdog=setTimeout(()=>{
+ if($('orderInfo').textContent==='Memeriksa pesanan...'){
+  $('orderInfo').textContent='Pemeriksaan pesanan terlalu lama.';
+  $('messages').textContent='Percakapan belum berhasil dimuat. Periksa koneksi lalu muat ulang halaman.';
+  setStatus('Waktu pemuatan habis. Coba muat ulang.',true);
+ }
+},20000);
+start().then(()=>clearTimeout(startupWatchdog)).catch(e=>{
+ $('orderInfo').textContent='Chat pesanan tidak dapat dibuka.';
+ $('messages').textContent='Gagal memuat percakapan: '+(e.message||'Periksa koneksi dan akses akun.');
+ $('tools').style.display='none';$('form').style.display='none';
+ setStatus('Chat tidak dapat dibuka. Periksa pesan kesalahan di atas.',true);
+ clearTimeout(startupWatchdog);
+});
 })();
 </script>
 </body>

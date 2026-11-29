@@ -60,7 +60,7 @@ video.media-preview{width:250px;background:#15283a}
 <button id="send" type="submit">Kirim</button>
 </form>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
 <script>
 (function(){
@@ -74,6 +74,13 @@ const role=params.get('role')||'';
 const environment='production';
 const validUuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const $=id=>document.getElementById(id);
+if(!window.supabase||typeof window.supabase.createClient!=='function'){
+ $('orderInfo').textContent='Library chat gagal dimuat dari jaringan.';
+ $('messages').textContent='Percakapan belum dapat dibuka. Periksa koneksi internet lalu muat ulang halaman.';
+ $('status').textContent='Koneksi chat gagal. Coba muat ulang.';
+ $('status').style.color='#a12626';
+ return;
+}
 const dbs={
  customer:window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'jos-customer-auth'}}),
  mitra:window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'jos-mitra-auth'}})
@@ -162,6 +169,8 @@ async function loadMessages(){
  for(const row of (data||[]))await displayRow(row);\n markChatRead(new Date().toISOString());
  if(!(data||[]).length){const w=document.createElement('div');w.className='welcome';const b=document.createElement('b');b.textContent='💬 Mulai percakapan';w.append(b,document.createTextNode('Gunakan chat ini untuk koordinasi pekerjaan.'));$('messages').append(w);}
  $('messages').scrollTop=$('messages').scrollHeight;
+ // Tandai pesan sampai waktu ini sudah dibuka agar badge pesan baru dapat direset.
+ try{localStorage.setItem('jos-chat-read-'+role+'-'+orderId,new Date().toISOString());}catch(_){}
 }
 function subscribe(){
  channel=db.channel('jos-order-chat-'+environment+'-'+orderId)
@@ -171,7 +180,10 @@ function subscribe(){
   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'orders',filter:'id=eq.'+orderId},payload=>{
    if(payload.new&&isClosed(payload.new.status))closeChat('Pesanan sudah selesai atau dibatalkan. Chat dinonaktifkan.');
   })
-  .subscribe();
+  .subscribe((state)=>{
+   if(state==='SUBSCRIBED')setStatus('Terhubung • Menunggu pesan baru.');
+   else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED')setStatus('Koneksi realtime terputus. Memuat ulang pesan secara berkala...',true);
+  });
 }
 async function uploadFile(file,path){
  const {data,error}=await db.auth.getSession();if(error)throw error;
@@ -289,7 +301,20 @@ $('locationBtn').addEventListener('click',async()=>{
  catch(e){setStatus('Lokasi belum dapat dikirim: '+(e.message||e),true);}
 });
 $('form').addEventListener('submit',e=>{e.preventDefault();const value=$('message').value.trim();if(value)sendPayload({message:value});});
-start().catch(e=>{showLogin('Chat tidak dapat dibuka: '+(e.message||'Periksa akun dan status pesanan.'));setStatus('Chat tidak dapat dibuka.',true);});
+const startupWatchdog=setTimeout(()=>{
+ if($('orderInfo').textContent==='Memeriksa pesanan...'){
+  $('orderInfo').textContent='Pemeriksaan pesanan terlalu lama.';
+  $('messages').textContent='Percakapan belum berhasil dimuat. Periksa koneksi lalu muat ulang halaman.';
+  setStatus('Waktu pemuatan habis. Coba muat ulang.',true);
+ }
+},20000);
+start().then(()=>clearTimeout(startupWatchdog)).catch(e=>{
+ $('orderInfo').textContent='Chat pesanan tidak dapat dibuka.';
+ $('messages').textContent='Gagal memuat percakapan: '+(e.message||'Periksa koneksi dan akses akun.');
+ $('tools').style.display='none';$('form').style.display='none';
+ setStatus('Chat tidak dapat dibuka. Periksa pesan kesalahan di atas.',true);
+ clearTimeout(startupWatchdog);
+});
 })();
 </script>
 </body>

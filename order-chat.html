@@ -34,7 +34,10 @@ video.media-preview{width:250px;background:#15283a}
 .form button{border:0;border-radius:12px;background:var(--blue);color:#fff;padding:0 16px;font-size:12px;font-weight:850}
 .form button:disabled,.toolbtn:disabled{opacity:.5}
 .login-note{margin:auto;padding:22px;text-align:center;font-size:13px;line-height:1.6;color:#60768b}
-.login-note a{display:inline-block;margin-top:12px;border-radius:11px;background:var(--blue);color:#fff;padding:11px 18px;text-decoration:none;font-weight:800}\n#josIncomingMessageToast{display:none;position:fixed;z-index:99999;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);width:min(92vw,460px);padding:12px 15px;border-radius:14px;background:#073f76;color:#fff;box-shadow:0 8px 28px #102b4b55;font-size:13px;font-weight:800}\n#josIncomingMessageToast.show{display:block;animation:josToastIn .2s ease-out}\n@keyframes josToastIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+.login-note a{display:inline-block;margin-top:12px;border-radius:11px;background:var(--blue);color:#fff;padding:11px 18px;text-decoration:none;font-weight:800}
+#josIncomingMessageToast{display:none;position:fixed;z-index:99999;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);width:min(92vw,460px);padding:12px 15px;border-radius:14px;background:#073f76;color:#fff;box-shadow:0 8px 28px #102b4b55;font-size:13px;font-weight:800}
+#josIncomingMessageToast.show{display:block;animation:josToastIn .2s ease-out}
+@keyframes josToastIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
 @media(min-width:621px){body{padding:18px 0}.chat-app{height:calc(100dvh - 36px);border-radius:20px;overflow:hidden}}
 </style>
 </head>
@@ -44,7 +47,8 @@ video.media-preview{width:250px;background:#15283a}
 <button class="back" id="back" type="button" aria-label="Kembali">‹</button>
 <div class="brand"><strong id="chatTitle">Chat Pesanan JOS</strong><small id="chatSubtitle">Pesan hanya untuk peserta pesanan ini</small></div>
 </header>
-<div class="order-info" id="orderInfo">Memeriksa pesanan...</div>\n<div id="josIncomingMessageToast" role="status" aria-live="polite"></div>
+<div class="order-info" id="orderInfo">Memeriksa pesanan...</div>
+<div id="josIncomingMessageToast" role="status" aria-live="polite"></div>
 <div id="messages"><div class="welcome"><b>💬 Chat Pesanan</b>Silakan tunggu, percakapan sedang dimuat.</div></div>
 <div class="notice" id="closedNotice">Pesanan ini sudah ditutup. Chat tidak dapat digunakan lagi.</div>
 <div class="status" id="status">Menghubungkan chat...</div>
@@ -166,7 +170,8 @@ async function loadMessages(){
   .eq('order_id',orderId).eq('environment',environment).eq('is_blocked',false)
   .order('created_at',{ascending:true}).limit(300);
  if(error)throw error;
- for(const row of (data||[]))await displayRow(row);\n markChatRead(new Date().toISOString());
+ for(const row of (data||[]))await displayRow(row);
+ markChatRead(new Date().toISOString());
  if(!(data||[]).length){const w=document.createElement('div');w.className='welcome';const b=document.createElement('b');b.textContent='💬 Mulai percakapan';w.append(b,document.createTextNode('Gunakan chat ini untuk koordinasi pekerjaan.'));$('messages').append(w);}
  $('messages').scrollTop=$('messages').scrollHeight;
  // Tandai pesan sampai waktu ini sudah dibuka agar badge pesan baru dapat direset.

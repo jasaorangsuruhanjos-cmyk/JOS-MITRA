@@ -168,6 +168,25 @@ async function loadMessages(){
  if(!(data||[]).length){const w=document.createElement('div');w.className='welcome';const b=document.createElement('b');b.textContent='💬 Mulai percakapan';w.append(b,document.createTextNode('Gunakan chat ini untuk koordinasi pekerjaan.'));$('messages').append(w);}
  $('messages').scrollTop=$('messages').scrollHeight;
 }
+async function pollNewMessages(){
+ try{
+  const {data,error}=await db.from('jos_order_chat_messages')
+   .select('id,environment,order_id,sender_id,sender_role,message,media_type,media_path,latitude,longitude,location_label,is_blocked,created_at')
+   .eq('order_id',orderId).eq('environment',environment).eq('is_blocked',false)
+   .order('created_at',{ascending:false}).limit(30);
+  if(error)throw error;
+  for(const row of (data||[]).reverse()){
+   if(!row||seen.has(row.id))continue;
+   if(row.sender_id!==user?.id)showIncomingMessage(row);
+   await displayRow(row);
+  }
+ }catch(e){console.warn('Pemeriksaan pesan baru chat JOS:',e.message||e);}
+}
+function startMessageFallback(){
+ if(window.__josChatPollTimer)clearInterval(window.__josChatPollTimer);
+ window.__josChatPollTimer=setInterval(pollNewMessages,4000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollNewMessages();});
+}
 function subscribe(){
  channel=db.channel('jos-order-chat-'+environment+'-'+orderId)
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'jos_order_chat_messages',filter:'order_id=eq.'+orderId},payload=>{
@@ -176,7 +195,11 @@ function subscribe(){
   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'orders',filter:'id=eq.'+orderId},payload=>{
    if(payload.new&&isClosed(payload.new.status))closeChat('Pesanan sudah selesai atau dibatalkan. Chat dinonaktifkan.');
   })
-  .subscribe();
+  .subscribe((status)=>{
+   if(status==='SUBSCRIBED')setStatus('Chat terhubung.');
+   else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')setStatus('Koneksi realtime terganggu. Memeriksa pesan otomatis...',true);
+  });
+ startMessageFallback();
 }
 async function uploadFile(file,path){
  const {data,error}=await db.auth.getSession();if(error)throw error;

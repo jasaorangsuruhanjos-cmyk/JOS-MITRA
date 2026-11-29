@@ -34,7 +34,7 @@ video.media-preview{width:250px;background:#15283a}
 .form button{border:0;border-radius:12px;background:var(--blue);color:#fff;padding:0 16px;font-size:12px;font-weight:850}
 .form button:disabled,.toolbtn:disabled{opacity:.5}
 .login-note{margin:auto;padding:22px;text-align:center;font-size:13px;line-height:1.6;color:#60768b}
-.login-note a{display:inline-block;margin-top:12px;border-radius:11px;background:var(--blue);color:#fff;padding:11px 18px;text-decoration:none;font-weight:800}
+.login-note a{display:inline-block;margin-top:12px;border-radius:11px;background:var(--blue);color:#fff;padding:11px 18px;text-decoration:none;font-weight:800}\n#josIncomingMessageToast{display:none;position:fixed;z-index:99999;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);width:min(92vw,460px);padding:12px 15px;border-radius:14px;background:#073f76;color:#fff;box-shadow:0 8px 28px #102b4b55;font-size:13px;font-weight:800}\n#josIncomingMessageToast.show{display:block;animation:josToastIn .2s ease-out}\n@keyframes josToastIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
 @media(min-width:621px){body{padding:18px 0}.chat-app{height:calc(100dvh - 36px);border-radius:20px;overflow:hidden}}
 </style>
 </head>
@@ -44,7 +44,7 @@ video.media-preview{width:250px;background:#15283a}
 <button class="back" id="back" type="button" aria-label="Kembali">‹</button>
 <div class="brand"><strong id="chatTitle">Chat Pesanan JOS</strong><small id="chatSubtitle">Pesan hanya untuk peserta pesanan ini</small></div>
 </header>
-<div class="order-info" id="orderInfo">Memeriksa pesanan...</div>
+<div class="order-info" id="orderInfo">Memeriksa pesanan...</div>\n<div id="josIncomingMessageToast" role="status" aria-live="polite"></div>
 <div id="messages"><div class="welcome"><b>💬 Chat Pesanan</b>Silakan tunggu, percakapan sedang dimuat.</div></div>
 <div class="notice" id="closedNotice">Pesanan ini sudah ditutup. Chat tidak dapat digunakan lagi.</div>
 <div class="status" id="status">Menghubungkan chat...</div>
@@ -81,6 +81,18 @@ const dbs={
 let db=null,user=null,order=null,channel=null,busy=false,closed=false;
 const seen=new Set();
 function setStatus(value,bad){$('status').textContent=value;$('status').style.color=bad?'#a12626':'#718398';}
+const readKey=()=> 'jos-chat-read-'+role+'-'+orderId;
+function markChatRead(at){try{localStorage.setItem(readKey(),at||new Date().toISOString());}catch(e){}}
+let toastTimer=null;
+function showIncomingMessage(row){
+ if(!row||row.sender_id===user?.id)return;
+ const who=row.sender_role==='customer'?'Pelanggan':'Mitra JOS';
+ const toast=$('josIncomingMessageToast');
+ if(toast){toast.textContent='💬 Pesan baru dari '+who;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),4500);}
+ markChatRead(row.created_at);
+ try{if(navigator.vibrate)navigator.vibrate([120,60,120]);}catch(e){}
+ try{if(document.hidden&&'Notification'in window&&Notification.permission==='granted')new Notification('Pesan baru JOS',{body:'Ada pesan baru dari '+who,tag:'jos-chat-'+orderId});}catch(e){}
+}
 function escapeText(value){return String(value==null?'':value);}
 function isClosed(status){
  const s=String(status||'').trim().toLowerCase();
@@ -147,14 +159,14 @@ async function loadMessages(){
   .eq('order_id',orderId).eq('environment',environment).eq('is_blocked',false)
   .order('created_at',{ascending:true}).limit(300);
  if(error)throw error;
- for(const row of (data||[]))await displayRow(row);
+ for(const row of (data||[]))await displayRow(row);\n markChatRead(new Date().toISOString());
  if(!(data||[]).length){const w=document.createElement('div');w.className='welcome';const b=document.createElement('b');b.textContent='💬 Mulai percakapan';w.append(b,document.createTextNode('Gunakan chat ini untuk koordinasi pekerjaan.'));$('messages').append(w);}
  $('messages').scrollTop=$('messages').scrollHeight;
 }
 function subscribe(){
  channel=db.channel('jos-order-chat-'+environment+'-'+orderId)
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'jos_order_chat_messages',filter:'order_id=eq.'+orderId},payload=>{
-   if(payload.new&&payload.new.environment===environment)displayRow(payload.new);
+   if(payload.new&&payload.new.environment===environment){displayRow(payload.new);if(payload.new.sender_id!==user?.id)showIncomingMessage(payload.new);}
   })
   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'orders',filter:'id=eq.'+orderId},payload=>{
    if(payload.new&&isClosed(payload.new.status))closeChat('Pesanan sudah selesai atau dibatalkan. Chat dinonaktifkan.');

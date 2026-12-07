@@ -123,7 +123,20 @@ function showProfileSetup(user,profile=null){
 // Tampilkan nama file yang dipilih dan biarkan pilihan tetap ada sampai pengguna menggantinya atau mengirim formulir.
 $('profilePhoto').addEventListener('change',e=>{const f=e.target.files?.[0];$('profilePhotoFileName').textContent=f?'✓ Foto dipilih: '+f.name:'Belum ada foto dipilih.';});
 $('profileIdentity').addEventListener('change',e=>{const f=e.target.files?.[0];$('profileIdentityFileName').textContent=f?'✓ Dokumen dipilih: '+f.name:'Belum ada dokumen dipilih.';});
-$('profileSetupForm').onsubmit=async e=>{e.preventDefault();$('profileSubmit').disabled=true;message('profileMsg','Memeriksa data pendaftaran...');let uploadedPhotoPath=null,uploadedIdentityPath=null;try{const {data:{user},error:userError}=await db.auth.getUser();if(userError)throw userError;if(!user)throw Error('Sesi login tidak ditemukan. Silakan login kembali.');
+
+// Lindungi formulir dan file yang sudah dipilih dari reload/navigasi tidak sengaja.
+(function josPreventLossOfPendingUploads(){
+ const hasPending=()=>{
+  if(window.__josMitraUploadInProgress)return true;
+  const selectedFile=[...document.querySelectorAll('input[type="file"]')].some(input=>input.files&&input.files.length>0);
+  const profileVisible=!!$('profileSetupView')&&!$('profileSetupView').classList.contains('hidden');
+  const profileTouched=profileVisible&&[...$('profileSetupForm').querySelectorAll('input:not([type="file"]),textarea')].some(el=>el.type==='checkbox'?el.checked:!!String(el.value||'').trim());
+  const evidenceTouched=[...document.querySelectorAll('.evidence-box')].some(box=>!!box.querySelector('input[type="file"]')?.files?.length||!!box.querySelector('textarea')?.value.trim());
+  return selectedFile||profileTouched||evidenceTouched;
+ };
+ window.addEventListener('beforeunload',event=>{if(!hasPending())return;event.preventDefault();event.returnValue='';});
+})();
+$('profileSetupForm').onsubmit=async e=>{e.preventDefault();window.__josMitraUploadInProgress=true;$('profileSubmit').disabled=true;message('profileMsg','Memeriksa data pendaftaran...');let uploadedPhotoPath=null,uploadedIdentityPath=null;try{const {data:{user},error:userError}=await db.auth.getUser();if(userError)throw userError;if(!user)throw Error('Sesi login tidak ditemukan. Silakan login kembali.');
   const photoFile=$('profilePhoto').files?.[0],identityFile=$('profileIdentity').files?.[0];
   if(!photoFile)throw Error('Foto profil wajib diunggah.');if(!identityFile)throw Error('KTP atau SIM wajib diunggah.');
   const allowedImageTypes=['image/jpeg','image/png','image/webp'];
@@ -140,8 +153,8 @@ $('profileSetupForm').onsubmit=async e=>{e.preventDefault();$('profileSubmit').d
   if(!photoUrl)throw Error('Tautan foto profil tidak berhasil dibuat.');
   payload.foto_profil_url=photoUrl;payload.dokumen_identitas_url=uploadedIdentityPath;
   message('profileMsg','Menyimpan data pendaftaran...');
-  const {data:saved,error}=await db.from('jos_mitra_profiles').upsert(payload,{onConflict:'id'}).select('*').single();if(error)throw error;mitra=saved;showPending('Pendaftaran mitra berhasil dikirim. Status Anda menunggu persetujuan Admin JOS.');showMitraVerifyPopup();
-}catch(err){let detail=err.message||'Terjadi kesalahan.';if(uploadedPhotoPath||uploadedIdentityPath){const cleanup=[];if(uploadedPhotoPath)cleanup.push(db.storage.from('jos-mitra-photos').remove([uploadedPhotoPath]));if(uploadedIdentityPath)cleanup.push(db.storage.from('jos-mitra-documents').remove([uploadedIdentityPath]));const cleanupResults=await Promise.allSettled(cleanup);if(cleanupResults.some(x=>x.status==='rejected'||x.value?.error))detail+=' File sementara mungkin masih tersimpan di Storage; admin dapat membersihkannya.';}message('profileMsg','Gagal mengirim pendaftaran: '+detail,true);}finally{$('profileSubmit').disabled=false;}};
+  const {data:saved,error}=await db.from('jos_mitra_profiles').upsert(payload,{onConflict:'id'}).select('*').single();if(error)throw error;mitra=saved;$('profilePhoto').value='';$('profileIdentity').value='';window.__josMitraUploadInProgress=false;showPending('Pendaftaran mitra berhasil dikirim. Status Anda menunggu persetujuan Admin JOS.');showMitraVerifyPopup();
+}catch(err){let detail=err.message||'Terjadi kesalahan.';if(uploadedPhotoPath||uploadedIdentityPath){const cleanup=[];if(uploadedPhotoPath)cleanup.push(db.storage.from('jos-mitra-photos').remove([uploadedPhotoPath]));if(uploadedIdentityPath)cleanup.push(db.storage.from('jos-mitra-documents').remove([uploadedIdentityPath]));const cleanupResults=await Promise.allSettled(cleanup);if(cleanupResults.some(x=>x.status==='rejected'||x.value?.error))detail+=' File sementara mungkin masih tersimpan di Storage; admin dapat membersihkannya.';}message('profileMsg','Gagal mengirim pendaftaran: '+detail,true);}finally{window.__josMitraUploadInProgress=false;$('profileSubmit').disabled=false;}};
 function showMitraVerifyPopup(){
   const popup=$('josMitraVerifyPopup');
   if(!popup)return;
@@ -237,6 +250,7 @@ async function updateRushHourWithEvidence(id,status,stage,fileId,noteId,msgId){
  const msg=$(msgId),button=msg?.previousElementSibling;
  if(button){button.disabled=true;button.textContent='Menyimpan foto...';}
  if(msg)msg.textContent='Foto sedang diunggah. Jangan tutup halaman sampai proses selesai.';
+  window.__josMitraUploadInProgress=true;
  try{
   const {data:{session},error:sessionError}=await db.auth.getSession();
   if(sessionError)throw sessionError;
@@ -257,7 +271,7 @@ async function updateRushHourWithEvidence(id,status,stage,fileId,noteId,msgId){
   if(button){button.textContent='Berhasil disimpan';button.disabled=true;}
   alert(stage==='Pekerjaan Selesai'?'Foto pekerjaan berhasil dikirim. Pesanan menunggu konfirmasi pelanggan.':'Foto bukti '+stage+' berhasil disimpan.');
   await loadMyOrders();
- }catch(e){alert('Gagal menyimpan bukti RUSH HOUR: '+e.message);if(msg)msg.textContent=e.message||'Gagal menyimpan bukti.';if(button){button.disabled=false;button.textContent='Coba unggah lagi';}}
+ }catch(e){alert('Gagal menyimpan bukti RUSH HOUR: '+e.message);if(msg)msg.textContent=e.message||'Gagal menyimpan bukti.';if(button){button.disabled=false;button.textContent='Coba unggah lagi';}}finally{window.__josMitraUploadInProgress=false;}
 }
 function rushHourMitraAction(o){
  const s=String(o.status||'').trim().toLowerCase(),paid=o.payment_status==='paid',coord=o._isCoordinator===true;
@@ -441,6 +455,7 @@ async function updateOrderWithEvidence(id,status,stage,fileId,noteId,msgId){
  const msg=$(msgId),button=msg?.previousElementSibling;
  if(button){button.disabled=true;button.textContent='Menyimpan foto...';}
  if(msg)msg.textContent='Foto sedang diunggah. Jangan tutup halaman sampai proses selesai.';
+  window.__josMitraUploadInProgress=true;
  try{
   const {data:{session},error:sessionError}=await db.auth.getSession();
   if(sessionError)throw Error('Sesi login tidak dapat diperiksa: '+sessionError.message);
@@ -469,7 +484,7 @@ async function updateOrderWithEvidence(id,status,stage,fileId,noteId,msgId){
   // Refresh only the page currently open; do not route the mitra back to the order list.
   if(!$('page-orders').classList.contains('hidden'))await loadMyOrders();
   if(!$('page-history').classList.contains('hidden'))await loadHistory();
- }catch(e){alert(e.message||'Gagal menyimpan bukti pekerjaan.');if(msg)msg.textContent=e.message||'Gagal menyimpan bukti pekerjaan.';if(button){button.disabled=false;button.textContent='Coba unggah lagi';}}
+ }catch(e){alert(e.message||'Gagal menyimpan bukti pekerjaan.');if(msg)msg.textContent=e.message||'Gagal menyimpan bukti pekerjaan.';if(button){button.disabled=false;button.textContent='Coba unggah lagi';}}finally{window.__josMitraUploadInProgress=false;}
 }
 
 // GPS Live JOS: posisi hanya dibagikan oleh mitra yang terhubung ke pesanan.
@@ -950,7 +965,7 @@ if(!josMitraStandalone()){
 // PWA JOS Mitra — khusus subdomain mitra.jasaorangsuruhan.my.id.
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('./service-worker.js?v=jos-mitra-app-v1',{scope:'./'})
+    navigator.serviceWorker.register('./service-worker.js?v=jos-mitra-app-v2',{scope:'./'})
       .catch(error=>console.error('Service Worker JOS Mitra:',error));
   });
 }
@@ -973,6 +988,7 @@ if('serviceWorker' in navigator){
  let busy=false,queued=false;
  async function refresh(){
   if(busy){queued=true;return;}
+  if(document.hidden)return;
   const orderIds=ids();if(!orderIds.length)return;
   busy=true;
   try{
@@ -1004,7 +1020,7 @@ if('serviceWorker' in navigator){
  window.addEventListener('focus',refresh);
  refresh();
  // Fallback bila Realtime terputus atau event tidak terkirim.
- setInterval(refresh,5000);
+ setInterval(refresh,30000);
 })();
 </script>
 </body></html>

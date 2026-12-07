@@ -1046,7 +1046,7 @@ boot();
 // PWA JOS Mitra — khusus subdomain mitra.jasaorangsuruhan.my.id.
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('./service-worker.js?v=jos-mitra-app-v5',{scope:'./'})
+    navigator.serviceWorker.register('./service-worker.js?v=jos-mitra-app-v6',{scope:'./'})
       .catch(error=>console.error('Service Worker JOS Mitra:',error));
   });
 }

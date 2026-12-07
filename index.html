@@ -618,7 +618,7 @@ async function loadHistory(){
   const results=await Promise.all([getMyOrders(dayFrom,dayTo),getMyOrders(monthFrom,monthTo)]),dayOrders=results[0],monthOrders=results[1];
   const rows=dayOrders.filter(o=>isCompletedOrder(o)||isCancelledOrder(o)||isAwaitingCustomerConfirmation(o)),done=rows.filter(isCompletedOrder),monthlyDone=monthOrders.filter(isCompletedOrder);
   const income=done.reduce((sum,o)=>sum+Number(o.upah_mitra||0),0),monthIncome=monthlyDone.reduce((sum,o)=>sum+Number(o.upah_mitra||0),0);
-  $('historyCount').textContent=done.length;$('historyIncome').textContent=rupiah(income);$('historyBreakdownIncome').textContent=rupiah(income);$('historyIncomeTotal').textContent=rupiah(income);$('historyMonthIncome').textContent=rupiah(monthIncome);
+  $('historyCount').textContent=done.length;$('historyIncome').textContent=rupiah(income);$('historyMonthIncome').textContent=rupiah(monthIncome);
   $('historyMonthPeriod').textContent='Periode: '+day.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
   $('historyDayTitle').textContent=day.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const shortDate=day.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'}).replace('.','');$('historyTransactionTitle').textContent='Riwayat Transaksi ('+shortDate+')';$('historyTransactionCount').textContent=rows.length+' transaksi';

@@ -41,3 +41,5 @@ jobs:
           gh release upload latest jos-mitra.apk --clobber
 
 # Trigger refreshed APK build
+
+# Rebuild after removing duplicate JPG resources

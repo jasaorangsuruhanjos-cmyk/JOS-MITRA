@@ -42,6 +42,11 @@ public class MainActivity extends Activity {
         setContentView(root);
 
         WebSettings settings = webView.getSettings();
+        // Penanda khusus agar popup unduh APK hanya tampil di website Chrome, bukan di APK native.
+        String existingUserAgent = settings.getUserAgentString();
+        if (existingUserAgent == null || !existingUserAgent.contains("JOSMitraApp")) {
+            settings.setUserAgentString((existingUserAgent == null ? "" : existingUserAgent) + " JOSMitraApp");
+        }
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);

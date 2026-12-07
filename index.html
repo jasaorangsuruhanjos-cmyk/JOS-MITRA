@@ -33,6 +33,11 @@
 .skill-help{display:block;margin-top:7px;color:#718078;font-size:11px}.file-selected{margin-top:6px;padding:8px 10px;border-radius:9px;background:#effaf3;color:#17633a;font-size:11px;overflow-wrap:anywhere}.file-selected:empty{display:none}
 @media(max-width:360px){.skill-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:62px;max-height:272px}}
 </style>
+<style id="jos-mitra-remove-top-header">
+/* Tampilan Portal Mitra ringkas: header identitas atas disembunyikan sesuai arahan. */
+body>.top{display:none!important}
+body>.wrap{margin-top:14px!important}
+</style>
 <style id="jos-mitra-income-history-style">
 #page-history .history-panel{padding:15px 13px 18px;overflow:hidden}
 #page-history .history-date-heading{text-align:center;padding:3px 0 10px}
@@ -92,7 +97,7 @@
    <div class="history-summary-divider"></div>
    <div class="history-summary-item history-month-summary"><small><span aria-hidden="true">▣</span> Total Pendapatan Bulan Ini</small><strong id="historyMonthIncome">Rp0</strong><span id="historyMonthPeriod">Periode: -</span></div>
   </div>
-  <section class="history-breakdown"><h3>Rincian Pendapatan yang Diterima</h3><div class="history-breakdown-row"><span>Fee Mitra dari Pesanan Selesai</span><strong id="historyBreakdownIncome">Rp0</strong></div><div class="history-breakdown-total"><b>Total Pendapatan Hari Ini</b><strong id="historyIncomeTotal">Rp0</strong></div></section>
+  
   <section class="history-transactions"><div class="history-transactions-head"><h3 id="historyTransactionTitle">Riwayat Transaksi</h3><span id="historyTransactionCount">0 transaksi</span></div><div id="historyList" class="history-transaction-list"></div></section>
  </div>
 </section>

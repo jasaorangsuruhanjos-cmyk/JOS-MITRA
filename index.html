@@ -33,6 +33,40 @@
 .skill-help{display:block;margin-top:7px;color:#718078;font-size:11px}.file-selected{margin-top:6px;padding:8px 10px;border-radius:9px;background:#effaf3;color:#17633a;font-size:11px;overflow-wrap:anywhere}.file-selected:empty{display:none}
 @media(max-width:360px){.skill-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:62px;max-height:272px}}
 </style>
+<style id="jos-mitra-income-history-style">
+#page-history .history-panel{padding:15px 13px 18px;overflow:hidden}
+#page-history .history-date-heading{text-align:center;padding:3px 0 10px}
+#page-history .history-day-label{color:#ef5a24;font-size:18px;font-weight:900;margin-bottom:4px}
+#page-history .history-date-heading h2{font-size:17px;line-height:1.35;margin:0;color:#20252b}
+#page-history .history-date-strip{border-top:3px solid #ef5a24;padding:13px 2px 14px;margin:0 -1px 8px;gap:7px;scrollbar-width:none}
+#page-history .history-date-strip::-webkit-scrollbar{display:none}
+#page-history .date-chip{flex-basis:57px;min-width:57px;border-color:#e1e3e6;border-radius:11px;padding:8px 4px;box-shadow:none}
+#page-history .date-chip small,#page-history .date-chip span{font-size:10px;color:#777}
+#page-history .date-chip b{font-size:18px;color:#20252b;margin:3px 0}
+#page-history .date-chip.active{background:#ef5424;border-color:#ef5424;color:#fff;box-shadow:0 4px 10px #ef542433}
+#page-history .date-chip.active small,#page-history .date-chip.active span,#page-history .date-chip.active b{color:#fff}
+#page-history .history-summary-card{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);gap:11px;align-items:center;background:linear-gradient(135deg,#fff0e6,#fff8f3);border:1px solid #ffddca;border-radius:17px;padding:15px 12px;margin:5px 0 21px}
+#page-history .history-summary-item{min-width:0}
+#page-history .history-summary-item small{display:block;font-size:12px;line-height:1.35;font-weight:800;color:#292929;min-height:33px}
+#page-history .history-summary-item strong{display:block;font-size:clamp(19px,5.2vw,26px);line-height:1.25;letter-spacing:-.5px;color:#171717;margin:8px 0 5px;overflow-wrap:anywhere}
+#page-history .history-summary-item span{display:block;font-size:11px;line-height:1.4;color:#727272}
+#page-history .history-month-summary small span{display:inline;color:#ef5a24;font-size:15px;margin-right:4px}
+#page-history .history-summary-divider{width:1px;height:76px;background:#e5c9b9}
+#page-history .history-breakdown h3,#page-history .history-transactions h3{font-size:15px;line-height:1.35;font-weight:900;color:#222;margin:0 0 11px}
+#page-history .history-breakdown-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 2px;border-bottom:1px solid #ececec;font-size:12px;color:#303030}
+#page-history .history-breakdown-row strong{white-space:nowrap;font-size:13px;color:#222}
+#page-history .history-breakdown-total{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:11px 0 20px;padding:12px;border-radius:12px;background:#fff0e6;color:#222;font-size:12px}
+#page-history .history-breakdown-total strong{color:#ef5424;font-size:16px;white-space:nowrap}
+#page-history .history-transactions{border:1px solid #e7e7eb;border-radius:15px;overflow:hidden;background:#fff}
+#page-history .history-transactions-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 11px;background:#faf9fb;border-bottom:1px solid #ececf0}
+#page-history .history-transactions-head h3{font-size:13px;margin:0}
+#page-history .history-transactions-head span{font-size:10px;color:#ef5424;font-weight:800;white-space:nowrap}
+#page-history .history-transaction-list{padding:5px 10px}
+#page-history .history-transaction-list .order{margin:8px 0;padding:11px;border:1px solid #ededed;border-radius:11px;box-shadow:none}
+#page-history .history-transaction-list .order:last-child{margin-bottom:5px}
+#page-history .history-transaction-list .notice{font-size:11px}
+@media(max-width:360px){#page-history .history-summary-card{gap:8px;padding:13px 9px}#page-history .history-summary-item small{font-size:11px}#page-history .history-summary-item strong{font-size:19px}#page-history .history-transactions-head h3{font-size:12px}}
+</style>
 </head><body>
 <div id="josMitraVerifyPopup" role="dialog" aria-modal="true" aria-labelledby="josMitraVerifyTitle">
   <div class="verify-card">
@@ -49,7 +83,19 @@
 <div id="pendingView" class="wrap hidden"><div class="panel"><div class="empty"><div class="emoji">🕒</div><b id="pendingTitle">Pendaftaran menunggu persetujuan</b><p id="pendingText">Terima kasih sudah mendaftar menjadi Mitra JOS. Admin akan memeriksa data Anda. Dashboard akan terbuka setelah akun disetujui.</p></div><div class="row" style="margin-top:14px"><button class="btn secondary" onclick="refreshProfile()">Periksa status</button><button class="btn danger" onclick="logout()">Keluar</button></div></div></div>
 <main id="appView" class="wrap hidden">
 <section id="page-available" class="page"><div class="panel"><div class="section-title">Daftar pesanan</div><p class="sub">Pilih order yang tersedia dan belum diambil mitra lain. Pastikan Anda mampu menjalankan layanan dan menjangkau lokasinya.</p><div id="availableList"><div class="empty"><div class="emoji">📥</div><b>Memuat pesanan...</b></div></div><button class="btn secondary" onclick="loadAvailable()">↻ Muat ulang</button></div></section>
-<section id="page-history" class="page hidden"><div class="panel"><div id="historyDateStrip" class="date-strip" aria-label="Pilih tanggal riwayat"></div><div id="historyDayTitle" class="history-day-title">Pesanan hari ini</div><div class="statgrid" style="margin-top:10px"><div class="stat"><small>Order selesai</small><strong id="historyCount">0</strong></div><div class="stat"><small>Total pendapatan tercatat</small><strong class="money" id="historyIncome">Rp0</strong></div></div><div id="historyList" style="margin-top:12px"></div></div></section>
+<section id="page-history" class="page hidden">
+ <div class="panel history-panel">
+  <div class="history-date-heading"><div class="history-day-label">Hari</div><h2 id="historyDayTitle">Memuat tanggal...</h2></div>
+  <div id="historyDateStrip" class="date-strip history-date-strip" aria-label="Pilih tanggal riwayat"></div>
+  <div class="history-summary-card">
+   <div class="history-summary-item"><small>Total Pendapatan Hari Ini</small><strong id="historyIncome">Rp0</strong><span><b id="historyCount">0</b> Pesanan Selesai</span></div>
+   <div class="history-summary-divider"></div>
+   <div class="history-summary-item history-month-summary"><small><span aria-hidden="true">▣</span> Total Pendapatan Bulan Ini</small><strong id="historyMonthIncome">Rp0</strong><span id="historyMonthPeriod">Periode: -</span></div>
+  </div>
+  <section class="history-breakdown"><h3>Rincian Pendapatan yang Diterima</h3><div class="history-breakdown-row"><span>Fee Mitra dari Pesanan Selesai</span><strong id="historyBreakdownIncome">Rp0</strong></div><div class="history-breakdown-total"><b>Total Pendapatan Hari Ini</b><strong id="historyIncomeTotal">Rp0</strong></div></section>
+  <section class="history-transactions"><div class="history-transactions-head"><h3 id="historyTransactionTitle">Riwayat Transaksi</h3><span id="historyTransactionCount">0 transaksi</span></div><div id="historyList" class="history-transaction-list"></div></section>
+ </div>
+</section>
 <section id="page-orders" class="page hidden"><div class="panel"><div id="myOrders"><div class="empty"><div class="emoji">📦</div><b>Memuat pesanan...</b></div></div></div></section>
 <section id="page-account" class="page hidden"><div class="panel"><div class="section-title">Akun mitra</div><div id="accountCard"><p class="sub">Memuat profil...</p></div><button class="btn secondary" style="margin-top:14px" id="mitraAccountSettingsToggle" type="button">⚙️ Pengaturan</button><div id="mitraAccountSettings" class="hidden"><div class="notice" style="margin-top:14px">Untuk pembaruan nama, nomor WhatsApp, email, alamat, atau foto profil, silakan hubungi Admin JOS. Profil mitra tidak dapat diedit langsung dari halaman ini.</div></div><button class="btn danger" style="margin-top:16px" onclick="logout()">Keluar dari akun</button></div></section>
 </main>
@@ -547,13 +593,34 @@ function josMitraSyncGps(rows){
 
 async function loadMyOrders(){const box=$('myOrders');box.innerHTML='<p class="sub">Memuat pesanan...</p>';try{const rows=await getMyOrders();const activeRows=rows.filter(isActiveMitraOrder);box.innerHTML=activeRows.length?activeRows.map(o=>{const action=o._sourceApp==='RUSH HOUR'?rushHourMitraAction(o):getMitraAction(o);const chat=o._isMember===true&&o._sourceApp!=='RUSH HOUR'?`<a class="btn secondary" style="display:block;text-align:center;margin-top:10px;text-decoration:none" href="order-chat.html?order_id=${encodeURIComponent(String(o.id))}&role=mitra">💬 Chat Pelanggan</a>`:'';return orderCard(o,action+chat);}).join(''):'<div class="empty"><div class="emoji">📦</div><b>Tidak ada pesanan yang sedang berjalan</b></div>';josMitraSyncGps(rows); }catch(e){box.innerHTML=`<div class="notice warn">Gagal memuat pesanan: ${esc(e.message)}</div>`;}}
 async function updateOrder(id,status){if(!confirm('Ubah status pesanan menjadi '+status+'?'))return;try{const {error}=await db.rpc('jos_mitra_update_order_status',{p_order_id:String(id),p_status:status});if(error)throw error;await Promise.all([loadMyOrders(),loadHistory()]);}catch(e){alert('Gagal memperbarui status: '+e.message);}}
-function localDateKey(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`;}
+function localDateKey(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day;}
 function dateFromKey(key){const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d,0,0,0,0);}
 function ensureHistoryDates(){const today=localDateKey(new Date());if(historyTodayKey!==today){historyTodayKey=today;selectedHistoryDate=today;renderHistoryDates();}}
-function renderHistoryDates(){const strip=$('historyDateStrip');if(!strip)return;const today=dateFromKey(historyTodayKey||localDateKey(new Date()));const dates=[];for(let i=30;i>=0;i--){const d=new Date(today);d.setDate(today.getDate()-i);dates.push(d);}strip.innerHTML=dates.map(d=>{const key=localDateKey(d),active=key===selectedHistoryDate;const weekday=d.toLocaleDateString('id-ID',{weekday:'short'}),month=d.toLocaleDateString('id-ID',{month:'short'});return `<button type="button" class="date-chip${active?' active':''}" data-date="${key}" onclick="selectHistoryDate('${key}')"><small>${weekday}</small><b>${d.getDate()}</b><span>${month}</span></button>`;}).join('');requestAnimationFrame(()=>{const active=strip.querySelector('.date-chip.active');if(active)active.scrollIntoView({block:'nearest',inline:'end',behavior:'auto'});});}
+function renderHistoryDates(){
+ const strip=$('historyDateStrip');if(!strip)return;const today=dateFromKey(historyTodayKey||localDateKey(new Date()));const dates=[];
+ for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(today.getDate()-i);dates.push(d);}
+ strip.innerHTML=dates.map(d=>{const key=localDateKey(d),active=key===selectedHistoryDate;const weekday=d.toLocaleDateString('id-ID',{weekday:'short'}).replace('.',''),month=d.toLocaleDateString('id-ID',{month:'short'}).replace('.','');return '<button type="button" class="date-chip'+(active?' active':'')+'" data-date="'+key+'" onclick="selectHistoryDate(\''+key+'\')"><small>'+weekday+'</small><b>'+d.getDate()+'</b><span>'+month+'</span></button>';}).join('');
+ requestAnimationFrame(()=>{const active=strip.querySelector('.date-chip.active');if(active)active.scrollIntoView({block:'nearest',inline:'end',behavior:'auto'});});
+}
 function selectHistoryDate(key){selectedHistoryDate=key;renderHistoryDates();loadHistory();}
 function initDates(){historyTodayKey=localDateKey(new Date());selectedHistoryDate=historyTodayKey;renderHistoryDates();}
-async function loadHistory(){ensureHistoryDates();const box=$('historyList');box.innerHTML='<p class="sub">Memuat riwayat...</p>';try{const key=selectedHistoryDate||localDateKey(new Date());const day=dateFromKey(key),next=new Date(day);next.setDate(next.getDate()+1);const from=day.toISOString(),to=new Date(next.getTime()-1).toISOString();const allRows=await getMyOrders(from,to),rows=allRows.filter(o=>isCompletedOrder(o)||isCancelledOrder(o)||isAwaitingCustomerConfirmation(o)),done=rows.filter(isCompletedOrder),income=done.reduce((sum,o)=>sum+Number(o.upah_mitra||0),0);$('historyCount').textContent=done.length;$('historyIncome').textContent=rupiah(income);const label=day.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('historyDayTitle').textContent=key===historyTodayKey?'Pesanan hari ini • '+label:'Pesanan tanggal '+label;box.innerHTML=rows.length?rows.map(o=>orderCard(o)).join(''):'<div class="empty"><div class="emoji">🗂️</div><b>Tidak ada pesanan pada tanggal ini</b><p>Pesanan yang Anda ambil pada tanggal terpilih akan tampil di sini.</p></div>';if(rows.some(o=>o.upah_mitra==null))box.insertAdjacentHTML('afterbegin','<div class="notice warn" style="margin-bottom:10px">Sebagian fee belum tercatat. Admin JOS perlu menerbitkan pesanan dengan fee otomatis dari tarif layanan sebelum pesanan diambil.</div>');}catch(e){box.innerHTML=`<div class="notice warn">Gagal memuat riwayat: ${esc(e.message)}</div>`;}}
+async function loadHistory(){
+ ensureHistoryDates();const box=$('historyList');box.innerHTML='<p class="sub">Memuat riwayat transaksi...</p>';
+ try{
+  const key=selectedHistoryDate||localDateKey(new Date()),day=dateFromKey(key),nextDay=new Date(day);nextDay.setDate(nextDay.getDate()+1);
+  const monthStart=new Date(day.getFullYear(),day.getMonth(),1),nextMonth=new Date(day.getFullYear(),day.getMonth()+1,1);
+  const dayFrom=day.toISOString(),dayTo=new Date(nextDay.getTime()-1).toISOString(),monthFrom=monthStart.toISOString(),monthTo=new Date(nextMonth.getTime()-1).toISOString();
+  const results=await Promise.all([getMyOrders(dayFrom,dayTo),getMyOrders(monthFrom,monthTo)]),dayOrders=results[0],monthOrders=results[1];
+  const rows=dayOrders.filter(o=>isCompletedOrder(o)||isCancelledOrder(o)||isAwaitingCustomerConfirmation(o)),done=rows.filter(isCompletedOrder),monthlyDone=monthOrders.filter(isCompletedOrder);
+  const income=done.reduce((sum,o)=>sum+Number(o.upah_mitra||0),0),monthIncome=monthlyDone.reduce((sum,o)=>sum+Number(o.upah_mitra||0),0);
+  $('historyCount').textContent=done.length;$('historyIncome').textContent=rupiah(income);$('historyBreakdownIncome').textContent=rupiah(income);$('historyIncomeTotal').textContent=rupiah(income);$('historyMonthIncome').textContent=rupiah(monthIncome);
+  $('historyMonthPeriod').textContent='Periode: '+day.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+  $('historyDayTitle').textContent=day.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const shortDate=day.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'}).replace('.','');$('historyTransactionTitle').textContent='Riwayat Transaksi ('+shortDate+')';$('historyTransactionCount').textContent=rows.length+' transaksi';
+  box.innerHTML=rows.length?rows.map(o=>orderCard(o)).join(''):'<div class="empty"><div class="emoji">🗂️</div><b>Tidak ada transaksi pada tanggal ini</b><p>Pesanan selesai, dibatalkan, atau menunggu konfirmasi pada tanggal terpilih akan tampil di sini.</p></div>';
+  if(rows.some(o=>o.upah_mitra==null))box.insertAdjacentHTML('afterbegin','<div class="notice warn" style="margin-bottom:10px">Sebagian fee mitra belum tercatat. Total pendapatan hanya menjumlahkan nilai fee mitra pada pesanan berstatus Selesai.</div>');
+ }catch(e){box.innerHTML='<div class="notice warn">Gagal memuat riwayat: '+esc(e.message)+'</div>';}
+}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mitra?.status_akun==='aktif'&&!$('page-history').classList.contains('hidden')){const before=historyTodayKey;ensureHistoryDates();if(before!==historyTodayKey)loadHistory();}});
 // Pengaturan notifikasi pesanan baru: tersimpan khusus di perangkat mitra ini.
 const JOS_VAPID_PUBLIC_KEY='BHzXDi_mgQ6FreNCOgjL5y7caK5uDGxdiuMzB0bKFrnD0jXfnbYOMrKPi8zO3Lm9_8s0I5OrTmBLOTpBvYxB4sc';

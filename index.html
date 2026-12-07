@@ -278,7 +278,6 @@ async function updateRushHourWithEvidence(id,status,stage,fileId,noteId,msgId){
   if(stage==='Menuju Lokasi')josMitraStartGps(id);
   if(stage==='Pekerjaan Selesai')josMitraStopGps(id);
   await josClearPendingEvidence(fileId).catch(()=>{});
-  await josClearPendingEvidence(fileId).catch(()=>{});
   if(button){button.textContent='Berhasil disimpan';button.disabled=true;}
   alert(stage==='Pekerjaan Selesai'?'Foto pekerjaan berhasil dikirim. Pesanan menunggu konfirmasi pelanggan.':'Foto bukti '+stage+' berhasil disimpan.');
   await loadMyOrders();
@@ -490,6 +489,7 @@ async function updateOrderWithEvidence(id,status,stage,fileId,noteId,msgId){
   if(stage==='Menuju Lokasi'){josMitraStartGps(id);if(msg)msg.textContent='Berhasil! Foto bukti tersimpan, status diperbarui, dan GPS Live mulai dibagikan.';}
   else if(stage==='Pekerjaan Selesai'){josMitraStopGps(id);if(msg)msg.textContent='Berhasil! Foto bukti tersimpan, status diperbarui, dan GPS Live dihentikan.';}
   else if(msg)msg.textContent='Berhasil! Foto bukti tersimpan dan status pesanan diperbarui.';
+  await josClearPendingEvidence(fileId).catch(()=>{});
   if(button){button.textContent='Berhasil disimpan';button.disabled=true;}
   alert(stage==='Pekerjaan Selesai'?'Foto pekerjaan berhasil dikirim. Pesanan menunggu konfirmasi pelanggan.':'Foto bukti '+stage+' berhasil disimpan.');
   // Refresh only the page currently open; do not route the mitra back to the order list.

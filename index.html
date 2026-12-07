@@ -110,6 +110,21 @@ body{padding-bottom:0!important}
  #page-history .history-transactions{min-height:160px}
 }
 </style>
+
+<style id="jos-mitra-install-popup-style">
+.jos-install-overlay{position:fixed;inset:0;z-index:10060;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(7,35,20,.58)}
+.jos-install-overlay[hidden]{display:none!important}
+.jos-install-card{position:relative;width:100%;max-width:360px;padding:25px 21px 20px;border:1px solid #dceee3;border-radius:22px;background:#fff;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:josInstallIn .22s ease-out}
+.jos-install-close{position:absolute;right:12px;top:9px;border:0;background:transparent;color:#718579;font-size:26px;line-height:1;padding:5px 8px}
+.jos-install-icon{width:66px;height:66px;margin:2px auto 14px;border-radius:19px;background:#e8f7ee;display:grid;place-items:center;font-size:34px}
+.jos-install-card h2{margin:0 18px 8px;color:#145b35;font-size:19px}
+.jos-install-card p{margin:0;color:#63756a;font-size:13px;line-height:1.6}
+.jos-install-action{width:100%;margin-top:19px;border:0;border-radius:12px;padding:13px 15px;background:#16834b;color:#fff;font-size:14px;font-weight:850}
+.jos-install-later{margin-top:10px;border:0;background:transparent;color:#718579;padding:9px 14px;font-size:12px;font-weight:750}
+@keyframes josInstallIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(display-mode:standalone){.jos-install-overlay{display:none!important}}
+</style>
+
 </head><body>
 <div id="josMitraVerifyPopup" role="dialog" aria-modal="true" aria-labelledby="josMitraVerifyTitle">
   <div class="verify-card">
@@ -1080,4 +1095,62 @@ if('serviceWorker' in navigator){
  setInterval(refresh,30000);
 })();
 </script>
+
+<div id="josMitraInstallPrompt" class="jos-install-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="josInstallTitle">
+ <div class="jos-install-card">
+  <button type="button" id="josInstallClose" class="jos-install-close" aria-label="Tutup">×</button>
+  <div class="jos-install-icon">📲</div>
+  <h2 id="josInstallTitle">Pasang Aplikasi JOS Mitra</h2>
+  <p id="josInstallDescription">Akses Portal Mitra lebih cepat langsung dari layar utama HP Anda.</p>
+  <button type="button" id="josInstallAction" class="jos-install-action">Pasang Sekarang</button>
+  <button type="button" id="josInstallLater" class="jos-install-later">Nanti saja</button>
+ </div>
+</div>
+
+
+<script id="jos-mitra-install-popup-script">
+(()=>{
+ const popup=document.getElementById('josMitraInstallPrompt');
+ if(!popup||window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true)return;
+ const action=document.getElementById('josInstallAction');
+ const description=document.getElementById('josInstallDescription');
+ const close=()=>{popup.hidden=true;try{sessionStorage.setItem('josMitraInstallDismissed','1')}catch(e){}};
+ let deferredPrompt=null;
+ let promptAvailable=false;
+ const show=()=>{let dismissed=false;try{dismissed=sessionStorage.getItem('josMitraInstallDismissed')==='1'}catch(e){}if(!dismissed)popup.hidden=false};
+ const isAndroid=/Android/i.test(navigator.userAgent);
+ const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+ window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();deferredPrompt=event;promptAvailable=true;
+  action.textContent='Pasang Sekarang';
+  description.textContent='Pasang aplikasi JOS Mitra di HP Anda agar lebih cepat dibuka dari layar utama.';
+  show();
+ });
+ window.addEventListener('appinstalled',()=>{
+  popup.hidden=true;deferredPrompt=null;
+  try{sessionStorage.setItem('josMitraInstallDismissed','1')}catch(e){}
+ });
+ action.addEventListener('click',async()=>{
+  if(deferredPrompt){
+   deferredPrompt.prompt();
+   try{const choice=await deferredPrompt.userChoice;if(choice&&choice.outcome==='accepted')popup.hidden=true;}catch(e){}
+   deferredPrompt=null;return;
+  }
+  if(isAndroid){
+   description.textContent='Di Chrome, tekan menu ⋮ di kanan atas, lalu pilih “Instal aplikasi” atau “Tambahkan ke layar utama”. Ikuti petunjuk yang muncul.';
+  }else if(isIOS){
+   description.textContent='Di Safari, tekan tombol Bagikan, pilih “Tambahkan ke Layar Utama”, lalu tekan Tambahkan.';
+  }else{
+   description.textContent='Buka menu browser, lalu pilih “Instal aplikasi” atau “Tambahkan ke layar utama” jika tersedia.';
+  }
+  action.textContent='Mengerti';
+  action.onclick=close;
+ });
+ document.getElementById('josInstallClose').addEventListener('click',close);
+ document.getElementById('josInstallLater').addEventListener('click',close);
+ popup.addEventListener('click',event=>{if(event.target===popup)close()});
+ window.addEventListener('load',()=>{setTimeout(()=>{if(!promptAvailable)show()},1400)},{once:true});
+})();
+</script>
+
 </body></html>

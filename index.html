@@ -125,7 +125,15 @@ body{padding-bottom:0!important}
 #josMitraApkPopup .jos-apk-later{margin-top:10px;border:0;background:transparent;color:#718579;padding:9px 14px;font-size:12px;font-weight:750}
 @media(display-mode:standalone){#josMitraApkPopup{display:none!important}}
 </style>
-</head><body>
+<style id="jos-mitra-fullscreen-login-loading-fix">
+#authView.login-wrap,#passwordRecoveryView.login-wrap{min-height:100vh;min-height:100dvh;width:100%;max-width:100%;margin:0 auto!important;padding:calc(18px + env(safe-area-inset-top,0px)) 15px calc(18px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:center}
+#authView.login-wrap.hidden,#passwordRecoveryView.login-wrap.hidden{display:none!important}
+#authView .login-card,#passwordRecoveryView .login-card{width:100%;max-width:460px;margin:auto}
+.jos-loading-state{flex:1 1 auto;width:100%;min-height:220px;display:flex;align-items:center;justify-content:center;text-align:center;margin:0!important;padding:24px 12px;font-size:14px;line-height:1.5}
+#page-available>.panel>#availableList,#page-orders>.panel>#myOrders{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;align-items:stretch;min-height:220px;width:100%}
+#page-available #availableList>.jos-loading-state,#page-orders #myOrders>.jos-loading-state{align-self:stretch}
+@media(max-height:620px){#authView.login-wrap,#passwordRecoveryView.login-wrap{align-items:flex-start;padding-top:18px;padding-bottom:18px}#authView .login-card,#passwordRecoveryView .login-card{margin:auto}}
+</style></head><body>
 <div id="josMitraVerifyPopup" role="dialog" aria-modal="true" aria-labelledby="josMitraVerifyTitle">
   <div class="verify-card">
     <div class="verify-icon">📩</div>
@@ -404,7 +412,7 @@ function orderCard(o,buttons=''){
  return `<article class="order" data-order-gps="${esc(o.id)}">${o._sourceApp==="RUSH HOUR"?josRushHourTag():""}<div class="meta" style="font-size:12px;line-height:1.9;color:var(--ink)"><b>Kode:</b> ${esc(o.kode_order||'-')}<br><b>Status:</b> ${esc(o.status||'-')}<br>${role?`<b>Peran:</b> ${role}<br>`:''}<b>Nama:</b> ${esc(o.nama_pelanggan||'-')}<br><b>Alamat:</b> ${esc(o.alamat||'-')}<br><a class=\"jos-google-maps-order-link\" href=\"https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.alamat||'')}&travelmode=driving\" target=\"_blank\" rel=\"noopener\">📍 Lihat alamat di peta</a><br><b>Detail:</b> ${esc(getOrderDetailForMitra(o))}<br><b>Jumlah mitra:</b> ${joined}/${quota}<br><b>Fee bersih per mitra:</b> ${esc(fee)}</div>${teamNames}${rhPayment}${evidence}${gpsNote}${buttons}</article>`;
 }
 async function loadAvailable(){
- const box=$('availableList');box.innerHTML='<p class="sub">Memuat pesanan...</p>';
+ const box=$('availableList');box.innerHTML='<div class="sub jos-loading-state" role="status">Memuat pesanan...</div>';
  try{
   const [result,hasActive]=await Promise.all([db.rpc('jos_mitra_daftar_pesanan_tersedia'),hasActiveMitraOrder()]);
   if(result.error)throw result.error;
@@ -649,7 +657,7 @@ function josMitraSyncGps(rows){
  });
 }
 
-async function loadMyOrders(){const box=$('myOrders');box.innerHTML='<p class="sub">Memuat pesanan...</p>';try{const rows=await getMyOrders();const activeRows=rows.filter(isActiveMitraOrder);box.innerHTML=activeRows.length?activeRows.map(o=>{const action=o._sourceApp==='RUSH HOUR'?rushHourMitraAction(o):getMitraAction(o);const chat=o._isMember===true&&o._sourceApp!=='RUSH HOUR'?`<a class="btn secondary" style="display:block;text-align:center;margin-top:10px;text-decoration:none" href="order-chat.html?order_id=${encodeURIComponent(String(o.id))}&role=mitra">💬 Chat Pelanggan</a>`:'';return orderCard(o,action+chat);}).join(''):'<div class="empty"><div class="emoji">📦</div><b>Tidak ada pesanan yang sedang berjalan</b></div>';josMitraSyncGps(rows); }catch(e){box.innerHTML=`<div class="notice warn">Gagal memuat pesanan: ${esc(e.message)}</div>`;}}
+async function loadMyOrders(){const box=$('myOrders');box.innerHTML='<div class="sub jos-loading-state" role="status">Memuat pesanan...</div>';try{const rows=await getMyOrders();const activeRows=rows.filter(isActiveMitraOrder);box.innerHTML=activeRows.length?activeRows.map(o=>{const action=o._sourceApp==='RUSH HOUR'?rushHourMitraAction(o):getMitraAction(o);const chat=o._isMember===true&&o._sourceApp!=='RUSH HOUR'?`<a class="btn secondary" style="display:block;text-align:center;margin-top:10px;text-decoration:none" href="order-chat.html?order_id=${encodeURIComponent(String(o.id))}&role=mitra">💬 Chat Pelanggan</a>`:'';return orderCard(o,action+chat);}).join(''):'<div class="empty"><div class="emoji">📦</div><b>Tidak ada pesanan yang sedang berjalan</b></div>';josMitraSyncGps(rows); }catch(e){box.innerHTML=`<div class="notice warn">Gagal memuat pesanan: ${esc(e.message)}</div>`;}}
 async function updateOrder(id,status){if(!confirm('Ubah status pesanan menjadi '+status+'?'))return;try{const {error}=await db.rpc('jos_mitra_update_order_status',{p_order_id:String(id),p_status:status});if(error)throw error;await Promise.all([loadMyOrders(),loadHistory()]);}catch(e){alert('Gagal memperbarui status: '+e.message);}}
 function localDateKey(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day;}
 function dateFromKey(key){const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d,0,0,0,0);}
@@ -1111,7 +1119,9 @@ if('serviceWorker' in navigator){
 <script id="jos-mitra-apk-download-popup-script">
 (()=>{
  const popup=document.getElementById('josMitraApkPopup');
- if(!popup||window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true)return;
+ const ua=(navigator.userAgent||'').toLowerCase();
+ const inAndroidApkWebView=(ua.includes('android')&&(ua.includes('; wv)')||ua.includes('josmitra')))||String(document.referrer||'').startsWith('android-app://');
+ if(!popup||inAndroidApkWebView||window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true){if(popup)popup.hidden=true;return;}
  const close=()=>{popup.hidden=true;try{sessionStorage.setItem('josMitraApkPopupDismissed','1')}catch(e){}};
  document.getElementById('josApkClose').addEventListener('click',close);
  document.getElementById('josApkLater').addEventListener('click',close);

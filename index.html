@@ -72,6 +72,44 @@ body>.wrap{margin-top:14px!important}
 #page-history .history-transaction-list .notice{font-size:11px}
 @media(max-width:360px){#page-history .history-summary-card{gap:8px;padding:13px 9px}#page-history .history-summary-item small{font-size:11px}#page-history .history-summary-item strong{font-size:19px}#page-history .history-transactions-head h3{font-size:12px}}
 </style>
+<style id="jos-mitra-fullscreen-responsive-style">
+:root{--jos-bottom-nav-height:76px}
+html,body{min-height:100%;height:100%;overscroll-behavior-y:contain}
+body{padding-bottom:0!important}
+#appView.wrap{
+ min-height:calc(100vh - var(--jos-bottom-nav-height));
+ min-height:calc(100dvh - var(--jos-bottom-nav-height) - env(safe-area-inset-bottom,0px));
+ display:flex;flex-direction:column;
+ margin:0 auto!important;
+ padding:10px 14px 14px;
+ width:100%;
+}
+#appView>.page{flex:1 0 auto;min-height:calc(100vh - var(--jos-bottom-nav-height) - 24px);min-height:calc(100dvh - var(--jos-bottom-nav-height) - env(safe-area-inset-bottom,0px) - 24px);display:flex;flex-direction:column}
+#appView>.page.hidden{display:none!important}
+#appView>.page>.panel{flex:1;display:flex;flex-direction:column;width:100%;margin:0;min-width:0}
+#page-available>.panel>#availableList{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:180px}
+#page-available #availableList>.empty{width:100%;margin:auto 0}
+#page-available>.panel>.section-title,#page-available>.panel>.sub{flex:0 0 auto}
+#page-orders>.panel>#myOrders{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:220px}
+#page-orders #myOrders>.empty{width:100%;margin:auto 0}
+#page-history>.history-panel{flex:1;min-height:0}
+#page-history .history-transactions{flex:1;display:flex;flex-direction:column;min-height:220px}
+#page-history .history-transaction-list{flex:1;display:flex;flex-direction:column;min-height:170px}
+#page-history .history-transaction-list>.empty{width:100%;margin:auto 0}
+#page-account>.panel{align-self:stretch}
+#bottomNav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;padding-bottom:max(8px,env(safe-area-inset-bottom));}
+@media(max-width:420px){
+ #appView.wrap{padding-left:12px;padding-right:12px}
+ #appView>.page>.panel{padding:15px}
+}
+@media(min-width:761px){
+ #appView.wrap{max-width:760px}
+}
+@media(max-height:620px){
+ #appView>.page{min-height:calc(100dvh - var(--jos-bottom-nav-height) - 10px)}
+ #page-history .history-transactions{min-height:160px}
+}
+</style>
 </head><body>
 <div id="josMitraVerifyPopup" role="dialog" aria-modal="true" aria-labelledby="josMitraVerifyTitle">
   <div class="verify-card">

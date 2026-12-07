@@ -163,7 +163,7 @@ body{padding-bottom:0!important}
   <section class="history-transactions"><div class="history-transactions-head"><h3 id="historyTransactionTitle">Riwayat Transaksi</h3><span id="historyTransactionCount">0 transaksi</span></div><div id="historyList" class="history-transaction-list"></div></section>
  </div>
 </section>
-<section id="page-orders" class="page hidden"><div class="panel"><div class="section-title">Pesanan</div><p class="sub">Pantau pesanan yang sudah Anda ambil dan sedang dikerjakan. Perbarui halaman untuk memeriksa status pesanan terbaru.</p><div id="myOrders"><div class="empty"><div class="emoji">📦</div><b>Memuat pesanan...</b></div></div><button class="btn secondary" style="margin-top:auto" type="button" onclick="loadMyOrders()">↻ Muat ulang</button></div></section>
+<section id="page-orders" class="page hidden"><div class="panel"><div class="section-title" style="display:block!important;visibility:visible!important;opacity:1!important">Pesanan</div><p class="sub" style="display:block!important;visibility:visible!important;opacity:1!important">Pilih dan pantau pesanan yang sudah Anda ambil. Pastikan Anda menjalankan layanan sesuai detail pesanan dan memperbarui status pekerjaan.</p><div id="myOrders"><div class="empty"><div class="emoji">📦</div><b>Memuat pesanan...</b></div></div><button class="btn secondary" style="margin-top:auto" type="button" onclick="loadMyOrders()">↻ Muat ulang</button></div></section>
 <section id="page-account" class="page hidden"><div class="panel"><div class="section-title">Akun mitra</div><div id="accountCard"><p class="sub">Memuat profil...</p></div><button class="btn secondary" style="margin-top:14px" id="mitraAccountSettingsToggle" type="button">⚙️ Pengaturan</button><div id="mitraAccountSettings" class="hidden"><div class="notice" style="margin-top:14px">Untuk pembaruan nama, nomor WhatsApp, email, alamat, atau foto profil, silakan hubungi Admin JOS. Profil mitra tidak dapat diedit langsung dari halaman ini.</div></div><button class="btn danger" style="margin-top:16px" onclick="logout()">Keluar dari akun</button></div></section>
 </main>
 <nav id="bottomNav" class="tabs hidden"><button class="tab active" data-page="available"><span class="ico">📥</span>Daftar Pesanan</button><button class="tab" data-page="history"><span class="ico">📊</span>Riwayat</button><button class="tab" data-page="orders"><span class="ico">📦</span>Pesanan</button><button class="tab" data-page="account"><span class="ico">👤</span>Akun</button></nav>
@@ -1046,7 +1046,7 @@ boot();
 // PWA JOS Mitra — khusus subdomain mitra.jasaorangsuruhan.my.id.
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('./service-worker.js?v=jos-mitra-app-v3',{scope:'./'})
+    navigator.serviceWorker.register('./service-worker.js?v=jos-mitra-app-v4',{scope:'./'})
       .catch(error=>console.error('Service Worker JOS Mitra:',error));
   });
 }

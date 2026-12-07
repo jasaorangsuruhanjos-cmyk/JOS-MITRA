@@ -252,7 +252,7 @@ function rushHourEvidenceForm(o,stage,status,label){
  return `<div class="evidence-box"><b>📷 Foto bukti: ${esc(stage)}</b><p class="sub" style="margin:5px 0">Wajib unggah foto sebelum memperbarui status pesanan.</p><label for="${fileId}">Pilih foto</label><input id="${fileId}" type="file" accept="image/*"><label for="${noteId}">Catatan (opsional)</label><textarea id="${noteId}" placeholder="Tambahkan keterangan jika diperlukan"></textarea><button class="btn" style="margin-top:10px" onclick="updateRushHourWithEvidence('${esc(o.id)}','${esc(status)}','${esc(stage)}','${fileId}','${noteId}','${msgId}')">${esc(label)}</button><div class="evidence-msg" id="${msgId}"></div></div>`;
 }
 async function updateRushHourWithEvidence(id,status,stage,fileId,noteId,msgId){
- const file=$(fileId)?.files?.[0]||await josGetPendingEvidence(fileId);
+ const file=$(fileId)?.files?.[0]||(await josGetPendingEvidence(fileId).catch(()=>null));
  if(!file){alert('Pilih foto bukti '+stage+' terlebih dahulu.');return;}
  if(file.type&&!file.type.startsWith('image/')){alert('File harus berupa foto/gambar.');return;}
  if(file.size>8*1024*1024){alert('Ukuran foto maksimal 8 MB.');return;}
@@ -458,7 +458,7 @@ function getMitraAction(o){
 }
 
 async function updateOrderWithEvidence(id,status,stage,fileId,noteId,msgId){
- const file=$(fileId)?.files?.[0]||await josGetPendingEvidence(fileId);
+ const file=$(fileId)?.files?.[0]||(await josGetPendingEvidence(fileId).catch(()=>null));
  if(!file){alert('Pilih foto bukti '+stage+' terlebih dahulu.');return;}
  if(file.type&&!file.type.startsWith('image/')){alert('File harus berupa foto/gambar.');return;}
  if(file.size>8*1024*1024){alert('Ukuran foto maksimal 8 MB.');return;}

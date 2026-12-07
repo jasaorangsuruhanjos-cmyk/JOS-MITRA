@@ -1046,7 +1046,7 @@ boot();
 // PWA JOS Mitra — khusus subdomain mitra.jasaorangsuruhan.my.id.
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('./service-worker.js?v=jos-mitra-app-v4',{scope:'./'})
+    navigator.serviceWorker.register('./service-worker.js?v=jos-mitra-app-v5',{scope:'./'})
       .catch(error=>console.error('Service Worker JOS Mitra:',error));
   });
 }
@@ -1120,17 +1120,34 @@ if('serviceWorker' in navigator){
 <script id="jos-mitra-apk-download-popup-script">
 (()=>{
  const popup=document.getElementById('josMitraApkPopup');
+ if(!popup)return;
  const ua=(navigator.userAgent||'').toLowerCase();
- const inAndroidApkWebView=(ua.includes('android')&&(ua.includes('; wv)')||ua.includes('josmitra')))||String(document.referrer||'').startsWith('android-app://');
- if(!popup||inAndroidApkWebView||window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true){if(popup)popup.hidden=true;return;}
- const close=()=>{popup.hidden=true;try{sessionStorage.setItem('josMitraApkPopupDismissed','1')}catch(e){}};
- document.getElementById('josApkClose').addEventListener('click',close);
- document.getElementById('josApkLater').addEventListener('click',close);
+ const isAndroid=/android/.test(ua);
+ const isNativeApk=!!(window.JOSMitraApp||window.josMitraNative||window.Android) ||
+   (isAndroid&&(/;\\s*wv\\)/.test(ua)||/josmitraapp/.test(ua)||/josmitra/.test(ua))) ||
+   String(document.referrer||'').startsWith('android-app://');
+ const isInstalledPwa=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ if(isNativeApk||isInstalledPwa){popup.hidden=true;return;}
+ let hideTimer=null;
+ const close=()=>{
+   popup.hidden=true;
+   if(hideTimer){clearTimeout(hideTimer);hideTimer=null;}
+   try{sessionStorage.setItem('josMitraApkPopupDismissed','1')}catch(e){}
+ };
+ const closeBtn=document.getElementById('josApkClose');
+ const laterBtn=document.getElementById('josApkLater');
+ if(closeBtn)closeBtn.addEventListener('click',close);
+ if(laterBtn)laterBtn.addEventListener('click',close);
  popup.addEventListener('click',e=>{if(e.target===popup)close()});
- window.addEventListener('load',()=>{
-  let dismissed=false;try{dismissed=sessionStorage.getItem('josMitraApkPopupDismissed')==='1'}catch(e){}
-  if(!dismissed)setTimeout(()=>{popup.hidden=false},1200);
- },{once:true});
+ const showPopup=()=>{
+   let dismissed=false;
+   try{dismissed=sessionStorage.getItem('josMitraApkPopupDismissed')==='1'}catch(e){}
+   if(dismissed)return;
+   popup.hidden=false;
+   hideTimer=setTimeout(()=>{popup.hidden=true;hideTimer=null;},5000);
+ };
+ if(document.readyState==='complete')setTimeout(showPopup,900);
+ else window.addEventListener('load',()=>setTimeout(showPopup,900),{once:true});
 })();
 </script>
 </body></html>

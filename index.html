@@ -426,9 +426,10 @@ function orderCard(o,buttons=''){
  const role=o._isCoordinator===true?'<span class="badge green">Koordinator</span>':o._isMember?'<span class="badge">Anggota tim</span>':'';
  const teamNames=(o._teamNames||[]).length?`<div class="meta" style="margin-top:5px"><b>Anggota tim:</b> ${o._teamNames.map(n=>esc(n)).join(', ')}</div>`:'';
  const evidence=(o._evidence||[]).length?`<div class="evidence-box"><b>Timeline bukti tim</b>${o._evidence.map(e=>`<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><b>${esc(e.tahap)}</b><div class="meta">${esc(e.nama_mitra)} • ${esc(e.created_at?new Date(e.created_at).toLocaleString('id-ID'):'')}</div>${e.catatan?`<div class="meta">${esc(e.catatan)}</div>`:''}${e.foto_url?`<a href="${esc(e.foto_url)}" target="_blank" rel="noopener"><img src="${esc(e.foto_url)}" alt="Bukti ${esc(e.tahap)}" style="display:block;width:100%;max-height:220px;object-fit:contain;border-radius:9px;margin-top:6px;background:#f4f8fc"></a>`:''}</div>`).join('')}</div>`:'';
+ const feePayment=o._feePayout?'<div class="notice" style="margin-top:10px"><b>Fee mitra:</b> ✅ Sudah dibayar • '+rupiah(o._feePayout.amount)+'<br><small>Referensi: '+esc(o._feePayout.transfer_reference)+' • '+esc(new Date(o._feePayout.paid_at).toLocaleString('id-ID'))+'</small></div>':'<div class="notice warn" style="margin-top:10px"><b>Fee mitra:</b> Belum dibayar</div>';
  const rhPayment=o._sourceApp==='RUSH HOUR'?`<div class="notice ${o.payment_status==='paid'?'':'warn'}" style="margin-top:10px"><b>Pembayaran RUSH HOUR:</b> ${o.payment_status==='paid'?'✅ Pembayaran Terverifikasi':'Menunggu verifikasi pembayaran pelanggan.'}</div>`:'';
  const gpsStatus=String(o.status||"").toLowerCase(); const gpsNote=(gpsStatus.includes("perjalanan")||gpsStatus.includes("menuju lokasi")||gpsStatus.includes("pengerjaan"))?`<div class="jos-gps-note" id="jos-gps-note-${esc(o.id)}">📍 GPS akan aktif saat perjalanan dimulai.</div>`:"";
- return `<article class="order" data-order-gps="${esc(o.id)}">${o._sourceApp==="RUSH HOUR"?josRushHourTag():""}<div class="meta" style="font-size:12px;line-height:1.9;color:var(--ink)"><b>Kode:</b> ${esc(o.kode_order||'-')}<br><b>Status:</b> ${esc(o.status||'-')}<br>${role?`<b>Peran:</b> ${role}<br>`:''}<b>Nama:</b> ${esc(o.nama_pelanggan||'-')}<br><b>Alamat:</b> ${esc(o.alamat||'-')}<br><a class=\"jos-google-maps-order-link\" href=\"https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.alamat||'')}&travelmode=driving\" target=\"_blank\" rel=\"noopener\">📍 Lihat alamat di peta</a><br><b>Detail:</b> ${esc(getOrderDetailForMitra(o))}<br><b>Jumlah mitra:</b> ${joined}/${quota}<br><b>Fee bersih per mitra:</b> ${esc(fee)}</div>${teamNames}${rhPayment}${evidence}${gpsNote}${buttons}</article>`;
+ return `<article class="order" data-order-gps="${esc(o.id)}">${o._sourceApp==="RUSH HOUR"?josRushHourTag():""}<div class="meta" style="font-size:12px;line-height:1.9;color:var(--ink)"><b>Kode:</b> ${esc(o.kode_order||'-')}<br><b>Status:</b> ${esc(o.status||'-')}<br>${role?`<b>Peran:</b> ${role}<br>`:''}<b>Nama:</b> ${esc(o.nama_pelanggan||'-')}<br><b>Alamat:</b> ${esc(o.alamat||'-')}<br><a class=\"jos-google-maps-order-link\" href=\"https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.alamat||'')}&travelmode=driving\" target=\"_blank\" rel=\"noopener\">📍 Lihat alamat di peta</a><br><b>Detail:</b> ${esc(getOrderDetailForMitra(o))}<br><b>Jumlah mitra:</b> ${joined}/${quota}<br><b>Fee bersih per mitra:</b> ${esc(fee)}</div>${teamNames}${feePayment}${rhPayment}${evidence}${gpsNote}${buttons}</article>`;
 }
 async function loadAvailable(){
  const box=$('availableList');box.innerHTML='<div class="sub jos-loading-state" role="status">Memuat pesanan...</div>';
@@ -498,6 +499,12 @@ async function getMyOrders(from,to){
   const rhRows=josRushHourRows(rhPayload).map(rushHourNormalizeOrder);
   rows=[...rows,...rhRows];
  }catch(e){console.warn('Pesanan RUSH HOUR mitra belum dapat dimuat:',e.message);rows._rushHourLoadError=e.message;}
+ try{
+  const {data:payouts,error:payoutError}=await db.from('jos_mitra_fee_payouts').select('order_id,amount,transfer_reference,paid_at').eq('mitra_id',currentUser.id);
+  if(payoutError)throw payoutError;
+  const paidByOrder=new Map((payouts||[]).map(p=>[String(p.order_id),p]));
+  rows.forEach(o=>{const p=paidByOrder.get(String(o.id));if(p)o._feePayout=p;});
+ }catch(e){console.warn('Status pembayaran fee belum dapat dimuat:',e.message);}
  // Filter tanggal dilakukan SETELAH order JOS dan RUSH HOUR digabung.
  // Order selesai masuk berdasarkan waktu bukti tahap "Pekerjaan Selesai",
  // bukan tanggal order diambil/dibuat. Ini mencegah order RH tampil di semua tanggal.

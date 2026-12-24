@@ -25,24 +25,26 @@
  const SUPABASE_KEY='sb_publishable_Ymh1RsVe9Ba9No27l58jGA_hpD04lSw';
  const params=new URLSearchParams(location.search);
  const tokenHash=params.get('token_hash');
- const type=params.get('type')||'email';
+ const type=params.get('type')||'signup';
  const nextRaw=location.hash.length>1?location.hash.slice(1):'';
  const button=document.getElementById('confirmBtn');
  const msg=document.getElementById('msg');
  const say=(text,ok)=>{msg.textContent=text;msg.classList.remove('hidden','ok');if(ok)msg.classList.add('ok');};
  const allowedNext=url=>{
    if(url.protocol!=='https:')return false;
-   if(url.hostname==='jasaorangsuruhan.my.id'||url.hostname==='mitra.jasaorangsuruhan.my.id')return true;
+   if(url.hostname==='jasaorangsuruhan.my.id'||url.hostname.endsWith('.jasaorangsuruhan.my.id'))return true;
    if(url.hostname==='jasaorangsuruhanjos-cmyk.github.io'&&(/^\/BOKING(?:-STAGING)?(?:\/|$)/.test(url.pathname)))return true;
    return false;
  };
  let nextUrl;
  try{
-   nextUrl=new URL(nextRaw||'https://jasaorangsuruhan.my.id/#akun');
+   let candidate=nextRaw||'https://jasaorangsuruhan.my.id/#akun';
+   try{candidate=decodeURIComponent(candidate);}catch(_){}
+   nextUrl=new URL(candidate);
  }catch(_){
    button.disabled=true;say('Alamat tujuan tidak valid. Silakan minta email verifikasi baru.',false);return;
  }
- if(!tokenHash||type!=='email'||!allowedNext(nextUrl)){
+ if(!tokenHash||!['signup','email'].includes(type)||!allowedNext(nextUrl)){
    button.disabled=true;say('Tautan konfirmasi tidak lengkap atau tidak sesuai. Silakan minta email verifikasi baru.',false);return;
  }
  const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
@@ -51,7 +53,7 @@
  button.addEventListener('click',async()=>{
    button.disabled=true;button.textContent='MEMVERIFIKASI…';say('Sedang memverifikasi email Anda. Mohon tunggu.',true);
    try{
-     const {error}=await client.auth.verifyOtp({token_hash:tokenHash,type:'email'});
+     const {error}=await client.auth.verifyOtp({token_hash:tokenHash,type:type});
      if(error)throw error;
      button.textContent='EMAIL BERHASIL DIKONFIRMASI';
      say('Email berhasil dikonfirmasi. Anda akan diarahkan kembali ke aplikasi.',true);

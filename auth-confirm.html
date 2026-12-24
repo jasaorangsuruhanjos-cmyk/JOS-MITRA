@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#16834b">
+<title>Konfirmasi Email — JOS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:#f4faf6;color:#183b2b;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}.card{width:100%;max-width:440px;background:#fff;border:1px solid #dceee3;border-radius:20px;padding:28px 22px;box-shadow:0 12px 34px #104a2812;text-align:center}.icon{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:#e8f7ee;font-size:30px}h1{font-size:22px;margin:0 0 10px;color:#145b35}p{font-size:14px;line-height:1.65;color:#52665a;margin:0 0 18px}.btn{width:100%;border:0;border-radius:12px;background:#16834b;color:#fff;padding:15px 18px;font-size:15px;font-weight:800;cursor:pointer}.btn:disabled{opacity:.6;cursor:wait}.msg{margin-top:16px;font-size:13px;line-height:1.6;color:#a33}.msg.ok{color:#16834b}.hidden{display:none}
+</style>
+</head>
+<body>
+<main class="card">
+ <div class="icon" aria-hidden="true">✉️</div>
+ <h1>Konfirmasi Email JOS</h1>
+ <p id="intro">Untuk mengaktifkan akun, tekan tombol konfirmasi di bawah. Tautan tidak akan diproses sebelum tombol ini ditekan.</p>
+ <button class="btn" id="confirmBtn" type="button">KONFIRMASI EMAIL</button>
+ <p id="msg" class="msg hidden" role="status" aria-live="polite"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+ 'use strict';
+ const SUPABASE_URL='https://aqhfkcdglfijdtsgyzmq.supabase.co';
+ const SUPABASE_KEY='sb_publishable_Ymh1RsVe9Ba9No27l58jGA_hpD04lSw';
+ const params=new URLSearchParams(location.search);
+ const tokenHash=params.get('token_hash');
+ const type=params.get('type')||'email';
+ const nextRaw=location.hash.length>1?location.hash.slice(1):'';
+ const button=document.getElementById('confirmBtn');
+ const msg=document.getElementById('msg');
+ const say=(text,ok)=>{msg.textContent=text;msg.classList.remove('hidden','ok');if(ok)msg.classList.add('ok');};
+ const allowedNext=url=>{
+   if(url.protocol!=='https:')return false;
+   if(url.hostname==='jasaorangsuruhan.my.id'||url.hostname==='mitra.jasaorangsuruhan.my.id')return true;
+   if(url.hostname==='jasaorangsuruhanjos-cmyk.github.io'&&(/^\/BOKING(?:-STAGING)?(?:\/|$)/.test(url.pathname)))return true;
+   return false;
+ };
+ let nextUrl;
+ try{
+   nextUrl=new URL(nextRaw||'https://jasaorangsuruhan.my.id/#akun');
+ }catch(_){
+   button.disabled=true;say('Alamat tujuan tidak valid. Silakan minta email verifikasi baru.',false);return;
+ }
+ if(!tokenHash||type!=='email'||!allowedNext(nextUrl)){
+   button.disabled=true;say('Tautan konfirmasi tidak lengkap atau tidak sesuai. Silakan minta email verifikasi baru.',false);return;
+ }
+ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+   auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
+ });
+ button.addEventListener('click',async()=>{
+   button.disabled=true;button.textContent='MEMVERIFIKASI…';say('Sedang memverifikasi email Anda. Mohon tunggu.',true);
+   try{
+     const {error}=await client.auth.verifyOtp({token_hash:tokenHash,type:'email'});
+     if(error)throw error;
+     button.textContent='EMAIL BERHASIL DIKONFIRMASI';
+     say('Email berhasil dikonfirmasi. Anda akan diarahkan kembali ke aplikasi.',true);
+     window.setTimeout(()=>window.location.replace(nextUrl.href),900);
+   }catch(error){
+     button.disabled=false;button.textContent='COBA KONFIRMASI LAGI';
+     say(error&&error.message?error.message:'Konfirmasi gagal. Periksa koneksi lalu coba kembali.',false);
+   }
+ });
+})();
+</script>
+</body>
+</html>

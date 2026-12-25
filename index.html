@@ -1185,18 +1185,25 @@ if('serviceWorker' in navigator){
  const NURL='https://aqhfkcdglfijdtsgyzmq.supabase.co';
  const NKEY='sb_publishable_Ymh1RsVe9Ba9No27l58jGA_hpD04lSw';
  const ndb=window.supabase.createClient(NURL,NKEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'jos-mitra-auth'}});
- let uid=null,items=[],open=false,seen=new Set(),poll=null;
+ let uid=null,items=[],open=false,seen=new Set(),poll=null,selectedId=null;
  const escN=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function ui(){
   const st=document.createElement('style');
-  st.textContent='.jos-mn-item{border:1px solid #dceee3;border-radius:12px;padding:12px;background:#fff}.jos-mn-item.unread{background:#effaf3;border-color:#a9d9ba}.jos-mn-item strong{display:block;font-size:13px;color:#145b35}.jos-mn-item p{white-space:pre-line;font-size:12px;line-height:1.55;color:#52665a;margin:7px 0}.jos-mn-item small{font-size:10px;color:#819087}';
+  st.textContent='.jos-mn-item{border:1px solid #dceee3;border-radius:12px;padding:12px;background:#fff}.jos-mn-item.unread{background:#effaf3;border-color:#a9d9ba}.jos-mn-item strong{display:block;font-size:13px;color:#145b35}.jos-mn-item p{white-space:pre-line;font-size:12px;line-height:1.55;color:#52665a;margin:7px 0}.jos-mn-item small{font-size:10px;color:#819087}.jos-mn-item{cursor:pointer}.jos-mn-item:focus{outline:2px solid #72bd91;outline-offset:2px}.jos-mn-detail{margin-top:12px;padding-top:12px;border-top:1px solid #dceee3}.jos-mn-detail img{display:block;width:100%;max-height:60vh;height:auto;object-fit:contain;border-radius:10px;background:#f4faf6}.jos-mn-detail .full-message{margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere;color:#304d3c;font-size:13px;line-height:1.65}.jos-mn-detail .detail-label{font-size:10px;color:#819087;margin:8px 0 4px}';
   if(!document.getElementById('josMitraInboxStyle')){st.id='josMitraInboxStyle';document.head.appendChild(st);}
  }
  function render(){
   const list=document.getElementById('josMitraProductionList'),badge=document.getElementById('josMitraInboxBadge');if(!list||!badge)return;
   const unread=items.filter(x=>!x.is_read).length;badge.textContent=unread>99?'99+':unread;badge.style.display=unread?'inline-block':'none';
-  list.innerHTML=items.length?items.map(x=>'<article class="jos-mn-item '+(!x.is_read?'unread':'')+'" data-id="'+escN(x.id)+'"><strong>'+escN(x.title)+'</strong><p>'+escN(x.body)+'</p>'+(x.image_url?'<a href="'+escN(x.image_url)+'" target="_blank" rel="noopener"><img src="'+escN(x.image_url)+'" alt="Foto notifikasi" loading="lazy" style="display:block;width:100%;max-height:280px;object-fit:contain;border-radius:10px;margin:8px 0"></a>':'')+'<small>'+escN(new Date(x.created_at).toLocaleString('id-ID'))+' · '+(x.is_read?'Sudah dibaca':'Belum dibaca')+'</small></article>').join(''):'<p style="text-align:center;color:#718579;padding:24px">Belum ada notifikasi.</p>';
-  list.querySelectorAll('.jos-mn-item.unread').forEach(el=>el.onclick=()=>markRead(el.dataset.id));
+  list.innerHTML=items.length?items.map(x=>{
+   const expanded=selectedId===x.id;
+   const image=x.image_url?'<img src="'+escN(x.image_url)+'" alt="Foto notifikasi" loading="lazy">':'';
+   return '<article class="jos-mn-item '+(!x.is_read?'unread':'')+'" data-id="'+escN(x.id)+'" tabindex="0" role="button" aria-expanded="'+expanded+'"><strong>'+escN(x.title)+'</strong>'+(expanded?'<div class="jos-mn-detail">'+image+'<div class="detail-label">ISI PESAN</div><div class="full-message">'+escN(x.body)+'</div><small>'+escN(new Date(x.created_at).toLocaleString('id-ID'))+' · '+(x.is_read?'Sudah dibaca':'Belum dibaca')+'</small></div>':'')+'</article>';
+  }).join(''):'<p style="text-align:center;color:#718579;padding:24px">Belum ada notifikasi.</p>';
+  list.querySelectorAll('.jos-mn-item').forEach(el=>{
+   const toggle=async()=>{const id=el.dataset.id;selectedId=selectedId===id?null:id;const item=items.find(x=>String(x.id)===String(id));if(selectedId&&item&&!item.is_read)await markRead(id);else render();};
+   el.onclick=toggle;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}};
+  });
  }
  async function load(){
   if(!uid)return;

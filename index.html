@@ -1085,7 +1085,7 @@ boot();
 // PWA JOS Mitra — khusus subdomain mitra.jasaorangsuruhan.my.id.
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('./service-worker.js?v=jos-mitra-app-v8',{scope:'./'})
+    navigator.serviceWorker.register('./service-worker.js?v=jos-mitra-app-v9',{scope:'./'})
       .catch(error=>console.error('Service Worker JOS Mitra:',error));
   });
 }
@@ -1152,7 +1152,7 @@ if('serviceWorker' in navigator){
   <div class="jos-apk-icon" aria-hidden="true">📦</div>
   <h2 id="josApkTitle">Download APK JOS Mitra</h2>
   <p>Gunakan aplikasi resmi JOS Mitra di HP Android untuk akses lebih praktis.</p>
-  <a class="jos-apk-download" href="https://github.com/jasaorangsuruhanjos-cmyk/JOS-MITRA/releases/download/latest/jos-mitra.apk" download="jos-mitra.apk">Unduh APK JOS Mitra</a>
+  <a class="jos-apk-download" href="https://github.com/jasaorangsuruhanjos-cmyk/JOS-MITRA/releases/latest/download/jos-mitra.apk" download="jos-mitra.apk">Unduh APK JOS Mitra</a>
   <button type="button" id="josApkLater" class="jos-apk-later">Nanti saja</button>
  </div>
 </div>

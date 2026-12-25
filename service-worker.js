@@ -1,6 +1,6 @@
 
 /* JOS Mitra PWA — dedicated origin mitra.jasaorangsuruhan.my.id */
-const CACHE_NAME = "jos-mitra-pwa-v11";
+const CACHE_NAME = "jos-mitra-pwa-v12";
 const APP_PATH = "/index.html";
 
 self.addEventListener("install", (event) => {

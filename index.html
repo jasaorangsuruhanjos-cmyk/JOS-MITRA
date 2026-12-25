@@ -1164,4 +1164,49 @@ if('serviceWorker' in navigator){
  else window.addEventListener('load',()=>window.setTimeout(showPopup,700),{once:true});
 })();
 </script>
+<script>
+/* JOS MITRA PRODUKSI — NOTIFIKASI MANUAL DARI ADMIN */
+(function(){
+ 'use strict';
+ const NURL='https://aqhfkcdglfijdtsgyzmq.supabase.co';
+ const NKEY='sb_publishable_Ymh1RsVe9Ba9No27l58jGA_hpD04lSw';
+ const ndb=window.supabase.createClient(NURL,NKEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'jos-mitra-auth'}});
+ let uid=null,items=[],open=false,seen=new Set(),poll=null;
+ const escN=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function ui(){
+  if(document.getElementById('josMitraProductionBell'))return;
+  const st=document.createElement('style');st.textContent='#josMitraProductionBell{position:fixed;right:14px;bottom:82px;z-index:9990;width:48px;height:48px;border:0;border-radius:50%;background:#16834b;color:#fff;font-size:21px;box-shadow:0 5px 18px #0b5d3540}#josMitraProductionBell b{position:absolute;right:-3px;top:-4px;min-width:18px;padding:2px 4px;border-radius:20px;background:#d93025;color:#fff;font-size:10px}#josMitraProductionPanel{position:fixed;inset:0;z-index:9991;background:#102c4666;display:none;align-items:flex-end;justify-content:center;padding:12px}#josMitraProductionPanel.open{display:flex}#josMitraProductionBox{width:min(100%,520px);max-height:75vh;overflow:auto;background:#fff;border-radius:18px;box-shadow:0 16px 45px #0003}#josMitraProductionBox header{position:sticky;top:0;background:#fff;padding:15px;border-bottom:1px solid #e5eee8;display:flex;justify-content:space-between;font-weight:900;color:#145b35}#josMitraProductionList{padding:10px 14px 16px}.jos-mn-item{border:1px solid #dceee3;border-radius:12px;padding:12px;margin:8px 0}.jos-mn-item.unread{background:#effaf3;border-color:#a9d9ba}.jos-mn-item strong{display:block;font-size:13px;color:#145b35}.jos-mn-item p{white-space:pre-line;font-size:12px;line-height:1.55;color:#52665a;margin:7px 0}.jos-mn-item small{font-size:10px;color:#819087}';
+  document.head.appendChild(st);
+  const b=document.createElement('button');b.id='josMitraProductionBell';b.type='button';b.innerHTML='🔔<b style="display:none">0</b>';b.setAttribute('aria-label','Notifikasi Admin');b.onclick=showPanel;document.body.appendChild(b);
+  const p=document.createElement('div');p.id='josMitraProductionPanel';p.innerHTML='<section id="josMitraProductionBox"><header><span>🔔 Notifikasi dari Admin JOS</span><button id="josMitraProductionClose" type="button">Tutup ✕</button></header><div id="josMitraProductionList">Memuat...</div></section>';p.onclick=e=>{if(e.target===p||e.target.id==='josMitraProductionClose'){p.classList.remove('open');open=false;}};document.body.appendChild(p);
+ }
+ function render(){
+  const list=document.getElementById('josMitraProductionList'),badge=document.querySelector('#josMitraProductionBell b');if(!list||!badge)return;
+  const unread=items.filter(x=>!x.is_read).length;badge.textContent=unread>99?'99+':unread;badge.style.display=unread?'block':'none';
+  list.innerHTML=items.length?items.map(x=>'<article class="jos-mn-item '+(!x.is_read?'unread':'')+'" data-id="'+escN(x.id)+'"><strong>'+escN(x.title)+'</strong><p>'+escN(x.body)+'</p><small>'+escN(new Date(x.created_at).toLocaleString('id-ID'))+' · '+(x.is_read?'Sudah dibaca':'Belum dibaca')+'</small></article>').join(''):'<p style="text-align:center;color:#718579;padding:24px">Belum ada notifikasi.</p>';
+  list.querySelectorAll('.jos-mn-item.unread').forEach(el=>el.onclick=()=>markRead(el.dataset.id));
+ }
+ async function load(){
+  if(!uid)return;
+  const {data,error}=await ndb.from('jos_mitra_notifications').select('id,title,body,is_read,created_at').eq('mitra_id',uid).eq('source_app','JOS').eq('environment','production').order('created_at',{ascending:false}).limit(50);
+  if(error){console.warn('[JOS Mitra production notifications]',error.message);return;}
+  items=data||[];items.forEach(x=>{if(!x.is_read&&!seen.has(x.id)){seen.add(x.id);if('Notification' in window&&Notification.permission==='granted'&&document.visibilityState==='visible'&&open===false){try{new Notification(x.title,{body:x.body,tag:'jos-mitra-notice-'+x.id});}catch(e){}}}});
+  render();
+ }
+ async function markRead(id){
+  const {error}=await ndb.from('jos_mitra_notifications').update({is_read:true,read_at:new Date().toISOString()}).eq('id',id).eq('mitra_id',uid).eq('environment','production');
+  if(error){console.warn(error.message);return;}items=items.map(x=>x.id===id?{...x,is_read:true}:x);render();
+ }
+ async function showPanel(){open=true;document.getElementById('josMitraProductionPanel')?.classList.add('open');await load();render();}
+ async function start(session){
+  const u=session?.user;if(!u||u.is_anonymous){uid=null;document.getElementById('josMitraProductionBell')?.remove();document.getElementById('josMitraProductionPanel')?.remove();if(poll)clearInterval(poll);return;}
+  uid=u.id;ui();await load();if(poll)clearInterval(poll);poll=setInterval(()=>{if(!document.hidden)load();},45000);
+ }
+ ui();
+ ndb.auth.getSession().then(({data})=>start(data?.session||null)).catch(e=>console.warn(e));
+ ndb.auth.onAuthStateChange((_e,s)=>{setTimeout(()=>start(s),0);});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&uid)load();});
+})();
+
+</script>
 </body></html>

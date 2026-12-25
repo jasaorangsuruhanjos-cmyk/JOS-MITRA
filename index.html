@@ -117,8 +117,16 @@ body{padding-bottom:0!important}
 #josMitraProductionBell{box-sizing:border-box}
 #appView.wrap{padding-bottom:24px}
 #bottomNav:not(.hidden)~.foot a{pointer-events:auto}
+/* Kotak Masuk sebagai menu navigasi, tanpa tombol mengambang. */
+#bottomNav.tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+#bottomNav .tab{position:relative;min-width:0;padding-left:2px;padding-right:2px;font-size:10px;white-space:nowrap}
+#bottomNav .tab .ico{font-size:22px}
+#bottomNav .inbox-badge{position:absolute;top:3px;left:calc(50% + 7px);min-width:16px;height:16px;padding:0 4px;border-radius:20px;background:#d93025;color:#fff;font-size:9px;font-weight:900;line-height:16px;text-align:center}
+.inbox-panel{min-height:300px}
+.inbox-list{display:flex;flex-direction:column;gap:9px;padding-top:8px}
+.inbox-list .jos-mn-item{margin:0}
+@media(max-width:360px){#bottomNav .tab{font-size:9px}#bottomNav .tab .ico{font-size:20px}}
 </style>
-
 
 
 <style id="jos-mitra-apk-download-popup-style">
@@ -178,8 +186,9 @@ body{padding-bottom:0!important}
 </section>
 <section id="page-orders" class="page hidden"><div class="panel"><div class="section-title" style="display:block!important;visibility:visible!important;opacity:1!important">Pesanan</div><p class="sub" style="display:block!important;visibility:visible!important;opacity:1!important">Pilih dan pantau pesanan yang sudah Anda ambil. Pastikan Anda menjalankan layanan sesuai detail pesanan dan memperbarui status pekerjaan.</p><div id="myOrders"><div class="empty"><div class="emoji">📦</div><b>Memuat pesanan...</b></div></div><button class="btn secondary" style="margin-top:auto" type="button" onclick="loadMyOrders()">↻ Muat ulang</button></div></section>
 <section id="page-account" class="page hidden"><div class="panel"><div class="section-title">Akun mitra</div><div id="accountCard"><p class="sub">Memuat profil...</p></div><button class="btn secondary" style="margin-top:14px" id="mitraAccountSettingsToggle" type="button">⚙️ Pengaturan</button><div id="mitraAccountSettings" class="hidden"><div class="notice" style="margin-top:14px">Untuk pembaruan nama, nomor WhatsApp, email, alamat, atau foto profil, silakan hubungi Admin JOS. Profil mitra tidak dapat diedit langsung dari halaman ini.</div></div><button class="btn danger" style="margin-top:16px" onclick="logout()">Keluar dari akun</button></div></section>
+<section id="page-inbox" class="page hidden"><div class="panel inbox-panel"><div class="section-title">Kotak Masuk</div><p class="sub">Pengumuman dan notifikasi dari Admin JOS.</p><div id="josMitraProductionList" class="inbox-list">Memuat notifikasi...</div></div></section>
 </main>
-<nav id="bottomNav" class="tabs hidden"><button class="tab active" data-page="available"><span class="ico">📥</span>Daftar Pesanan</button><button class="tab" data-page="history"><span class="ico">📊</span>Riwayat</button><button class="tab" data-page="orders"><span class="ico">📦</span>Pesanan</button><button class="tab" data-page="account"><span class="ico">👤</span>Akun</button></nav>
+<nav id="bottomNav" class="tabs hidden"><button class="tab active" data-page="available"><span class="ico">📥</span>Daftar Pesanan</button><button class="tab" data-page="history"><span class="ico">📊</span>Riwayat</button><button class="tab" data-page="orders"><span class="ico">📦</span>Pesanan</button><button class="tab" data-page="inbox"><span class="ico">✉️</span>Kotak Masuk<span id="josMitraInboxBadge" class="inbox-badge" style="display:none">0</span></button><button class="tab" data-page="account"><span class="ico">👤</span>Akun</button></nav>
 <div class="foot">Jasa Orang Suruhan • JOS<br><a href="https://mitra.jasaorangsuruhan.my.id/ketentuan-mitra.html" style="display:inline-block;margin-top:6px;color:#0878d1;font-weight:800;text-decoration:none;pointer-events:auto">📄 Ketentuan Layanan & Perjanjian JOS</a></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 // Tandai callback reset sebelum Supabase memproses sesi dari URL.
@@ -210,7 +219,7 @@ document.addEventListener('change',event=>{const input=event.target;if(input?.ma
 const esc=v=>String(v??'-').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const rupiah=n=>'Rp'+Number(n||0).toLocaleString('id-ID');const dateFmt=v=>v?new Date(v).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'-';
 function message(id,t,bad=false){$(id).textContent=t;$(id).classList.toggle('err',bad)}
 function showAuth(){ $('authView').classList.remove('hidden');$('passwordRecoveryView').classList.add('hidden');$('profileSetupView').classList.add('hidden');$('pendingView').classList.add('hidden');$('appView').classList.add('hidden');$('bottomNav').classList.add('hidden');$('headline').textContent='Portal Mitra JOS';$('subhead').textContent='Silakan daftar atau login untuk melanjutkan.'; }
-function setPage(p){try{sessionStorage.setItem('jos-mitra-active-page',p);}catch(e){}document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$('page-'+p).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.page===p));const titles={available:'Daftar pesanan',history:'Riwayat',orders:'Pesanan saya',account:'Akun mitra'};$('headline').textContent=titles[p];if(p==='available')loadAvailable();if(p==='history'){historyTodayKey=localDateKey(new Date());selectedHistoryDate=historyTodayKey;renderHistoryDates();loadHistory();}if(p==='orders')loadMyOrders();if(p==='account')renderAccount();}
+function setPage(p){try{sessionStorage.setItem('jos-mitra-active-page',p);}catch(e){}document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$('page-'+p).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.page===p));const titles={available:'Daftar pesanan',history:'Riwayat',orders:'Pesanan saya',inbox:'Kotak Masuk',account:'Akun mitra'};$('headline').textContent=titles[p];if(p==='available')loadAvailable();if(p==='history'){historyTodayKey=localDateKey(new Date());selectedHistoryDate=historyTodayKey;renderHistoryDates();loadHistory();}if(p==='orders')loadMyOrders();if(p==='inbox'&&window.josMitraLoadNotifications)window.josMitraLoadNotifications();if(p==='account')renderAccount();}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page)));
 $('toggleAuth').onclick=e=>{e.preventDefault();signup=!signup;$('authTitle').textContent=signup?'Daftar Mitra JOS':'Login Mitra';$('nameField').classList.toggle('hidden',!signup);$('authSubmit').textContent=signup?'Daftar Mitra':'Login Mitra';$('toggleAuth').textContent=signup?'Sudah punya akun? Login':'Belum punya akun? Daftar mitra';$('password').autocomplete=signup?'new-password':'current-password';message('authMsg','');};
 $('authForm').onsubmit=async e=>{e.preventDefault();$('authSubmit').disabled=true;message('authMsg',signup?'Mendaftarkan akun...':'Memeriksa akun...');try{const email=$('email').value.trim().toLowerCase(),password=$('password').value;if(signup){const name=$('regName').value.trim();if(!name)throw Error('Nama lengkap wajib diisi.');const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name,account_type:'mitra'},emailRedirectTo:location.origin+location.pathname+(josMitraCampaignActive?'?kampanye=mitra10':'')}});if(error)throw error;if(Array.isArray(data.user?.identities)&&data.user.identities.length===0){message('authMsg','Email sudah terdaftar. Memeriksa akun yang sama untuk pengajuan Mitra...');const {data:loginData,error:loginError}=await db.auth.signInWithPassword({email,password});if(loginError)throw Error('Email ini sudah terdaftar di JOS. Masukkan password akun JOS Anda yang sudah ada untuk mengajukan pendaftaran Mitra. '+(loginError.message||''));const {data:updated,error:updateError}=await db.auth.updateUser({data:{mitra_registration_requested:true,mitra_registration_name:name}});if(updateError)throw updateError;currentUser=updated.user||loginData.user;showProfileSetup(currentUser,null);message('profileMsg','Akun JOS Anda berhasil dikenali. Lengkapi data Mitra untuk mengirim pengajuan.');return;}if(data.session){currentUser=data.user;await routeUser();}else{message('authMsg','Pendaftaran akun Mitra berhasil. Silakan verifikasi email yang dikirim, kemudian login untuk melengkapi data mitra dan menunggu persetujuan Admin JOS.');showMitraVerifyPopup();}}else{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;await routeUser();}}catch(err){message('authMsg',err.message||'Terjadi kesalahan.',true);}finally{$('authSubmit').disabled=false;}};
@@ -1179,15 +1188,13 @@ if('serviceWorker' in navigator){
  let uid=null,items=[],open=false,seen=new Set(),poll=null;
  const escN=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function ui(){
-  if(document.getElementById('josMitraProductionBell'))return;
-  const st=document.createElement('style');st.textContent='#josMitraProductionBell{position:fixed;right:14px;top:max(10px,env(safe-area-inset-top,0px));bottom:auto;z-index:9990;width:46px;height:46px;border:0;border-radius:50%;background:#16834b;color:#fff;font-size:21px;box-shadow:0 5px 18px #0b5d3540}#josMitraProductionBell b{position:absolute;right:-3px;top:-4px;min-width:18px;padding:2px 4px;border-radius:20px;background:#d93025;color:#fff;font-size:10px}#josMitraProductionPanel{position:fixed;inset:0;z-index:9991;background:#102c4666;display:none;align-items:flex-end;justify-content:center;padding:12px}#josMitraProductionPanel.open{display:flex}#josMitraProductionBox{width:min(100%,520px);max-height:75vh;overflow:auto;background:#fff;border-radius:18px;box-shadow:0 16px 45px #0003}#josMitraProductionBox header{position:sticky;top:0;background:#fff;padding:15px;border-bottom:1px solid #e5eee8;display:flex;justify-content:space-between;font-weight:900;color:#145b35}#josMitraProductionList{padding:10px 14px 16px}.jos-mn-item{border:1px solid #dceee3;border-radius:12px;padding:12px;margin:8px 0}.jos-mn-item.unread{background:#effaf3;border-color:#a9d9ba}.jos-mn-item strong{display:block;font-size:13px;color:#145b35}.jos-mn-item p{white-space:pre-line;font-size:12px;line-height:1.55;color:#52665a;margin:7px 0}.jos-mn-item small{font-size:10px;color:#819087}';
-  document.head.appendChild(st);
-  const b=document.createElement('button');b.id='josMitraProductionBell';b.type='button';b.innerHTML='🔔<b style="display:none">0</b>';b.setAttribute('aria-label','Notifikasi Admin');b.onclick=showPanel;document.body.appendChild(b);
-  const p=document.createElement('div');p.id='josMitraProductionPanel';p.innerHTML='<section id="josMitraProductionBox"><header><span>🔔 Notifikasi dari Admin JOS</span><button id="josMitraProductionClose" type="button">Tutup ✕</button></header><div id="josMitraProductionList">Memuat...</div></section>';p.onclick=e=>{if(e.target===p||e.target.id==='josMitraProductionClose'){p.classList.remove('open');open=false;}};document.body.appendChild(p);
+  const st=document.createElement('style');
+  st.textContent='.jos-mn-item{border:1px solid #dceee3;border-radius:12px;padding:12px;background:#fff}.jos-mn-item.unread{background:#effaf3;border-color:#a9d9ba}.jos-mn-item strong{display:block;font-size:13px;color:#145b35}.jos-mn-item p{white-space:pre-line;font-size:12px;line-height:1.55;color:#52665a;margin:7px 0}.jos-mn-item small{font-size:10px;color:#819087}';
+  if(!document.getElementById('josMitraInboxStyle')){st.id='josMitraInboxStyle';document.head.appendChild(st);}
  }
  function render(){
-  const list=document.getElementById('josMitraProductionList'),badge=document.querySelector('#josMitraProductionBell b');if(!list||!badge)return;
-  const unread=items.filter(x=>!x.is_read).length;badge.textContent=unread>99?'99+':unread;badge.style.display=unread?'block':'none';
+  const list=document.getElementById('josMitraProductionList'),badge=document.getElementById('josMitraInboxBadge');if(!list||!badge)return;
+  const unread=items.filter(x=>!x.is_read).length;badge.textContent=unread>99?'99+':unread;badge.style.display=unread?'inline-block':'none';
   list.innerHTML=items.length?items.map(x=>'<article class="jos-mn-item '+(!x.is_read?'unread':'')+'" data-id="'+escN(x.id)+'"><strong>'+escN(x.title)+'</strong><p>'+escN(x.body)+'</p><small>'+escN(new Date(x.created_at).toLocaleString('id-ID'))+' · '+(x.is_read?'Sudah dibaca':'Belum dibaca')+'</small></article>').join(''):'<p style="text-align:center;color:#718579;padding:24px">Belum ada notifikasi.</p>';
   list.querySelectorAll('.jos-mn-item.unread').forEach(el=>el.onclick=()=>markRead(el.dataset.id));
  }
@@ -1202,9 +1209,9 @@ if('serviceWorker' in navigator){
   const {error}=await ndb.from('jos_mitra_notifications').update({is_read:true,read_at:new Date().toISOString()}).eq('id',id).eq('mitra_id',uid).eq('environment','production');
   if(error){console.warn(error.message);return;}items=items.map(x=>x.id===id?{...x,is_read:true}:x);render();
  }
- async function showPanel(){open=true;document.getElementById('josMitraProductionPanel')?.classList.add('open');await load();render();}
+ window.josMitraLoadNotifications=load;
  async function start(session){
-  const u=session?.user;if(!u||u.is_anonymous){uid=null;document.getElementById('josMitraProductionBell')?.remove();document.getElementById('josMitraProductionPanel')?.remove();if(poll)clearInterval(poll);return;}
+  const u=session?.user;if(!u||u.is_anonymous){uid=null;if(poll)clearInterval(poll);return;}
   uid=u.id;ui();await load();if(poll)clearInterval(poll);poll=setInterval(()=>{if(!document.hidden)load();},45000);
  }
  ui();

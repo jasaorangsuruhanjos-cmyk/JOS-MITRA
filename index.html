@@ -1250,19 +1250,35 @@ if('serviceWorker' in navigator){
  const popup=document.getElementById('josMitraApkPopup');
  if(!popup)return;
  const ua=navigator.userAgent||'';
- // Hanya APK native yang diberi penanda dari MainActivity.java.
  const isNativeApk=/JOSMitraApp/i.test(ua);
- if(isNativeApk){popup.hidden=true;return;}
  const close=()=>{popup.hidden=true;};
+ const closeButton=document.getElementById('josApkClose');
+ const laterButton=document.getElementById('josApkLater');
+ const title=document.getElementById('josApkTitle');
+ const description=popup.querySelector('.jos-apk-card p');
+ const download=popup.querySelector('.jos-apk-download');
+ const showPopup=()=>{popup.hidden=false;};
+ if(isNativeApk){
+   // APK lama belum memiliki getAppVersion(); versi tersebut wajib memperbarui.
+   let installedVersion='';
+   try{installedVersion=window.JOSAndroid&&typeof window.JOSAndroid.getAppVersion==='function'?String(window.JOSAndroid.getAppVersion()||''):'';}catch(e){}
+   const current=[1,0,5], installed=installedVersion.split('.').map(v=>parseInt(v,10)||0);
+   const outdated=!installedVersion||installed.some((v,i)=>v<(current[i]||0))||
+     installedVersion.split('.').length<3;
+   if(!outdated){popup.hidden=true;return;}
+   if(title)title.textContent='Pembaruan JOS Mitra Wajib';
+   if(description)description.textContent='Versi aplikasi kamu sudah lama. Perbarui ke JOS Mitra 1.0.5 agar notifikasi pesanan dan fitur terbaru berjalan dengan baik. Akun dan riwayat pesanan tetap tersimpan.';
+   if(download){download.textContent='Perbarui Sekarang';download.setAttribute('aria-label','Unduh pembaruan JOS Mitra versi 1.0.5');}
+   if(closeButton)closeButton.hidden=true;
+   if(laterButton)laterButton.hidden=true;
+   if(document.readyState==='complete')window.setTimeout(showPopup,900);
+   else window.addEventListener('load',()=>window.setTimeout(showPopup,900),{once:true});
+   return;
+ }
+ // Pengunjung website tetap melihat ajakan unduh APK seperti sebelumnya.
  document.getElementById('josApkClose')?.addEventListener('click',close);
  document.getElementById('josApkLater')?.addEventListener('click',close);
  popup.addEventListener('click',e=>{if(e.target===popup)close();});
- const showPopup=()=>{
-   popup.hidden=false;
-   window.setTimeout(()=>{popup.hidden=true;},5000);
- };
- // Tampilkan setiap kali website dibuka; tidak memakai sessionStorage agar tidak tertahan
- // oleh pilihan "Nanti saja" dari sesi sebelumnya.
  if(document.readyState==='complete')window.setTimeout(showPopup,700);
  else window.addEventListener('load',()=>window.setTimeout(showPopup,700),{once:true});
 })();

@@ -2,6 +2,18 @@ package id.jos.mitra;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
+import android.webkit.JavascriptInterface;
+import androidx.core.app.NotificationManagerCompat;
+import com.google.firebase.messaging.FirebaseMessaging;
+import org.json.JSONObject;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -24,6 +36,9 @@ public class MainActivity extends Activity {
     private static final String HOST = "mitra.jasaorangsuruhan.my.id";
     private static final int FILE_CHOOSER_REQUEST = 4102;
     private static final int LOCATION_REQUEST = 4103;
+    private static final int NOTIFICATION_PERMISSION_REQUEST = 4104;
+    private static final String NOTIFICATION_CHANNEL_ID = "jos_mitra_orders_v3";
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private WebView webView;
     private ProgressBar progress;
     private ValueCallback<Uri[]> pendingFileCallback;
@@ -34,6 +49,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(android.graphics.Color.rgb(11, 93, 53));
         getWindow().setNavigationBarColor(android.graphics.Color.BLACK);
+        createNotificationChannel();
         FrameLayout root = new FrameLayout(this);
         webView = new WebView(this);
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
@@ -79,6 +95,7 @@ public class MainActivity extends Activity {
                 progress.setVisibility(View.GONE);
             }
         });
+        webView.addJavascriptInterface(new JosAndroidBridge(), "JOSAndroid");
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public void onProgressChanged(WebView view, int value) {
                 progress.setProgress(value);
@@ -116,6 +133,82 @@ public class MainActivity extends Activity {
         });
         if (savedInstanceState != null) webView.restoreState(savedInstanceState);
         else webView.loadUrl(HOME);
+        refreshFcmToken();
+    }
+
+    private class JosAndroidBridge {
+        @JavascriptInterface public boolean areNotificationsEnabled() {
+            return NotificationManagerCompat.from(MainActivity.this).areNotificationsEnabled();
+        }
+        @JavascriptInterface public void requestNotifications() {
+            runOnUiThread(() -> requestNotificationPermission());
+        }
+        @JavascriptInterface public String getFcmToken() {
+            return getSharedPreferences("jos_mitra_push", MODE_PRIVATE).getString("fcm_token", "");
+        }
+        @JavascriptInterface public void refreshFcmToken() {
+            runOnUiThread(() -> MainActivity.this.refreshFcmToken());
+        }
+        @JavascriptInterface public void openNotificationSettings() {
+            runOnUiThread(() -> openAppNotificationSettings());
+        }
+    }
+
+    private void createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel(
+                NOTIFICATION_CHANNEL_ID, "Pesanan JOS Mitra", NotificationManager.IMPORTANCE_HIGH);
+            channel.setDescription("Pemberitahuan pesanan baru dan pembaruan tugas Mitra JOS.");
+            channel.enableVibration(true);
+            NotificationManager manager = getSystemService(NotificationManager.class);
+            if (manager != null) manager.createNotificationChannel(channel);
+        }
+    }
+
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATION_PERMISSION_REQUEST);
+            return;
+        }
+        if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) {
+            openAppNotificationSettings();
+        } else {
+            refreshFcmToken();
+        }
+    }
+
+    private void openAppNotificationSettings() {
+        Intent intent = new Intent();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            intent.setAction(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+            intent.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+        } else {
+            intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            intent.setData(Uri.parse("package:" + getPackageName()));
+        }
+        startActivity(intent);
+    }
+
+    private void refreshFcmToken() {
+        try {
+            FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+                if (!task.isSuccessful() || task.getResult() == null) return;
+                String token = task.getResult();
+                getSharedPreferences("jos_mitra_push", MODE_PRIVATE).edit().putString("fcm_token", token).apply();
+                notifyWebViewToken(token);
+            });
+        } catch (Exception e) {
+            android.util.Log.e("JOS-Mitra-FCM", "Gagal mengambil token FCM", e);
+        }
+    }
+
+    private void notifyWebViewToken(String token) {
+        if (webView == null || token == null || token.isEmpty()) return;
+        String quoted = JSONObject.quote(token);
+        mainHandler.post(() -> {
+            if (webView != null) webView.evaluateJavascript(
+                "if(window.josOnFcmToken){window.josOnFcmToken(" + quoted + ");}", null);
+        });
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
@@ -129,6 +222,12 @@ public class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == NOTIFICATION_PERMISSION_REQUEST) {
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (granted) refreshFcmToken();
+            else Toast.makeText(this, "Izin notifikasi belum diberikan. Aktifkan melalui Pengaturan aplikasi.", Toast.LENGTH_LONG).show();
+            return;
+        }
         if (requestCode == LOCATION_REQUEST && pendingGeoCallback != null) {
             boolean granted = false;
             for (int result : grantResults) if (result == PackageManager.PERMISSION_GRANTED) granted = true;

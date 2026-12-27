@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "895657566788",
+    "project_id": "jos-booking-notification",
+    "storage_bucket": "jos-booking-notification.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:895657566788:android:7d99bc386b9cba80289211",
+        "android_client_info": {
+          "package_name": "id.jos.mitra"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAvYJ4LJYgqqQYHjsCH_8lR2IJ_LwarTNQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

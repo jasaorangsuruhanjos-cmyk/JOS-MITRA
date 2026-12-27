@@ -738,7 +738,7 @@ async function josRegisterFcmToken(token){
   const {data:existing,error:lookupError}=await db.from('jos_mitra_fcm_tokens')
     .select('id').eq('user_id',currentUser.id).eq('token',cleanToken).maybeSingle();
   if(lookupError)throw lookupError;
-  const values={token:cleanToken,platform:'android',app_id:'id.my.jasaorangsuruhan.mitra',updated_at:new Date().toISOString()};
+  const values={token:cleanToken,platform:'android',app_id:'id.jos.mitra',updated_at:new Date().toISOString()};
   const result=existing?.id
     ? await db.from('jos_mitra_fcm_tokens').update(values).eq('id',existing.id).eq('user_id',currentUser.id)
     : await db.from('jos_mitra_fcm_tokens').insert({user_id:currentUser.id,...values});

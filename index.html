@@ -970,6 +970,29 @@ async function playNotificationTone(){
     console.warn('Nada notifikasi JOS:',e);
   }
 }
+async function testMitraPushDelivery(){
+  const button=$('mitraTestPush');
+  if(button){button.disabled=true;button.textContent='Mengirim tes...';}
+  setMitraNotifyMessage('Mengirim notifikasi tes melalui Firebase ke perangkat ini...');
+  try{
+    if(!window.JOSAndroid)throw new Error('Tes FCM ini tersedia melalui APK JOS Mitra.');
+    if(!window.JOSAndroid.areNotificationsEnabled())throw new Error('Izin notifikasi Android belum aktif.');
+    const token=String(window.JOSAndroid.getFcmToken()||'');
+    if(!token)throw new Error('Token FCM belum tersedia. Tekan Aktifkan notifikasi di HP terlebih dahulu.');
+    await josRegisterFcmToken(token);
+    const {data,error}=await db.functions.invoke('jos-fcm-dispatch',{body:{test:true}});
+    if(error)throw error;
+    if(!data?.success||!data?.sent){
+      const detail=data?.message||data?.errors?.[0]||'Server belum berhasil mengirim notifikasi.';
+      throw new Error(detail);
+    }
+    setMitraNotifyMessage('✓ Server berhasil mengirim tes FCM ke '+data.sent+' token perangkat. Tutup aplikasi sekarang dan periksa notifikasi HP.');
+  }catch(error){
+    setMitraNotifyMessage('Tes notifikasi gagal: '+(error.message||'Kesalahan tidak diketahui'),true);
+  }finally{
+    if(button){button.disabled=false;button.textContent='Tes notifikasi HP';}
+  }
+}
 async function testNotificationTone(){
   const tone=$('mitraToneSelect').value;
   if(tone==='custom'&&!await getMitraAudio()){setMitraNotifyMessage('Pilih file audio terlebih dahulu.',true);return;}
@@ -991,6 +1014,7 @@ function initMitraNotifySettings(){
     $('mitraEditNotify').textContent=open?'✖ Tutup pengaturan':'⚙️ Ubah pengaturan';
   };
   $('mitraToneSelect').onchange=()=>{$('mitraCustomAudioField').classList.toggle('hidden',$('mitraToneSelect').value!=='custom');};
+  $('mitraTestPush').onclick=testMitraPushDelivery;
   $('mitraCustomAudio').onchange=async e=>{
     const file=e.target.files?.[0];if(!file)return;
     if(!file.type.startsWith('audio/')){setMitraNotifyMessage('File harus berupa audio.',true);return;}
@@ -1081,7 +1105,7 @@ function renderAccount(){const p=mitra||{};const photo=p.foto_profil_url?`<img c
 <div class="field"><label for="mitraNotifyEnabled">Notifikasi pesanan baru</label><select id="mitraNotifyEnabled"><option value="on">Aktif</option><option value="off">Nonaktif</option></select></div>
 <div class="field"><label for="mitraToneSelect">Pilih nada notifikasi</label><select id="mitraToneSelect"><option value="jos">Nada bawaan JOS</option><option value="custom">Gunakan audio dari ponsel</option></select></div>
 <div id="mitraCustomAudioField" class="field hidden"><label for="mitraCustomAudio">Pilih file audio (MP3, WAV, atau audio lain)</label><input id="mitraCustomAudio" type="file" accept="audio/*"><div id="mitraCustomAudioName" class="sub">Belum ada file audio dipilih.</div><small class="sub">Maksimal 8 MB. File disimpan di browser/perangkat ini.</small></div>
-<div class="row"><button class="btn secondary" id="mitraTestTone" type="button">Tes nada</button><button class="btn" id="mitraSaveNotify" type="button">Simpan pengaturan</button></div>
+<div class="row"><button class="btn secondary" id="mitraTestTone" type="button">Tes nada</button><button class="btn" id="mitraTestPush" type="button">Tes notifikasi HP</button><button class="btn" id="mitraSaveNotify" type="button">Simpan pengaturan</button></div>
 <div id="mitraNotifyMsg" class="msg"></div>
 </div>
 <div class="notice" style="margin-top:12px">Catatan: aktifkan izin notifikasi dan pastikan perangkat terhubung ke internet. Pengiriman saat aplikasi tertutup juga memerlukan layanan pengiriman push di server JOS yang sudah aktif.</div>

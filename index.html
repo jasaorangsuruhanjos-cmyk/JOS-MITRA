@@ -1263,8 +1263,9 @@ if('serviceWorker' in navigator){
    let installedVersion='';
    try{installedVersion=window.JOSAndroid&&typeof window.JOSAndroid.getAppVersion==='function'?String(window.JOSAndroid.getAppVersion()||''):'';}catch(e){}
    const current=[1,0,5], installed=installedVersion.split('.').map(v=>parseInt(v,10)||0);
-   const outdated=!installedVersion||installed.some((v,i)=>v<(current[i]||0))||
-     installedVersion.split('.').length<3;
+   let comparison=0;
+   for(let i=0;i<3;i++){if((installed[i]||0)!==(current[i]||0)){comparison=(installed[i]||0)>(current[i]||0)?1:-1;break;}}
+   const outdated=!installedVersion||comparison<0||installedVersion.split('.').length<3;
    if(!outdated){popup.hidden=true;return;}
    if(title)title.textContent='Pembaruan JOS Mitra Wajib';
    if(description)description.textContent='Versi aplikasi kamu sudah lama. Perbarui ke JOS Mitra 1.0.5 agar notifikasi pesanan dan fitur terbaru berjalan dengan baik. Akun dan riwayat pesanan tetap tersimpan.';

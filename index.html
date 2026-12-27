@@ -1009,7 +1009,7 @@ async function josMitraLoadRatings(){
   if(error)throw error;
   const rows=Array.isArray(data)?data:[];
   if(!rows.length){
-   summary.innerHTML='<div style="font-size:27px;font-weight:900;color:#b77900">— / 5</div><div>Belum ada penilaian pelanggan untuk pesanan Anda.</div>';const profileRating=$('josMitraProfileRating');if(profileRating)profileRating.textContent='⭐ Belum ada';
+   summary.innerHTML='<div style="font-size:27px;font-weight:900;color:#b77900">— / 5</div><div>Belum ada penilaian pelanggan untuk pesanan Anda.</div>';const profileRating=$('josMitraProfileRating');if(profileRating)profileRating.textContent='Belum ada penilaian';
    return;
   }
   const avg=rows.reduce((sum,r)=>sum+Number(r.rating||0),0)/rows.length;
@@ -1023,7 +1023,7 @@ async function josMitraLoadRatings(){
   summary.textContent='Penilaian belum dapat dimuat: '+(e.message||'Silakan coba kembali.');
  }
 }
-function renderAccount(){const p=mitra||{};const photo=p.foto_profil_url?`<img class="avatar" src="${esc(p.foto_profil_url)}" alt="Foto profil mitra">`:`<div class="avatar" style="display:grid;place-items:center;font-size:26px;color:#16834b">👤</div>`;$('accountCard').innerHTML=`<div class="profile">${photo}<div><b style="font-size:16px">${esc(p.nama_lengkap||'Mitra JOS')}</b><div id="josMitraProfileRating" style="margin-top:5px;font-size:15px;font-weight:850;color:#b77900">⭐ —</div><div class="meta" style="margin-top:4px"><span class="badge green">Aktif</span></div></div></div><div class="order" style="margin-top:16px"><div class="meta">NOMOR WHATSAPP</div><b>${esc(p.whatsapp||'-')}</b><div class="meta" style="margin-top:12px">EMAIL</div><b>${esc(currentUser?.email||'-')}</b><div class="meta" style="margin-top:12px">ALAMAT</div><b>${esc(p.alamat_domisili||'-')}${p.kota?' • '+esc(p.kota):''}</b><div class="meta" style="margin-top:12px">KEAHLIAN</div><b>${esc((p.layanan_keahlian||[]).join(', ')||'-')}</b></div>
+function renderAccount(){const p=mitra||{};const photo=p.foto_profil_url?`<img class="avatar" src="${esc(p.foto_profil_url)}" alt="Foto profil mitra">`:`<div class="avatar" style="display:grid;place-items:center;font-size:26px;color:#16834b">👤</div>`;$('accountCard').innerHTML=`<div class="profile">${photo}<div><b style="font-size:16px">${esc(p.nama_lengkap||'Mitra JOS')}</b><div id="josMitraProfileRating" style="margin-top:5px;font-size:15px;font-weight:850;color:#8a6a25">Belum ada penilaian</div><div class="meta" style="margin-top:4px"><span class="badge green">Aktif</span></div></div></div><div class="order" style="margin-top:16px"><div class="meta">NOMOR WHATSAPP</div><b>${esc(p.whatsapp||'-')}</b><div class="meta" style="margin-top:12px">EMAIL</div><b>${esc(currentUser?.email||'-')}</b><div class="meta" style="margin-top:12px">ALAMAT</div><b>${esc(p.alamat_domisili||'-')}${p.kota?' • '+esc(p.kota):''}</b><div class="meta" style="margin-top:12px">KEAHLIAN</div><b>${esc((p.layanan_keahlian||[]).join(', ')||'-')}</b></div>
 <div class="order" style="margin-top:14px">
   <div style="font-weight:850;margin-bottom:6px">💳 Rekening Pencairan Mitra</div>
   <p class="sub">Isi rekening bank atau e-wallet yang akan digunakan Admin JOS untuk pencairan pendapatan Anda.</p>

@@ -73,6 +73,12 @@ body>.wrap{margin-top:14px!important}
 #page-history .history-transaction-list .order:last-child{margin-bottom:5px}
 #page-history .history-transaction-list .notice{font-size:11px}
 @media(max-width:360px){#page-history .history-summary-card{gap:8px;padding:13px 9px}#page-history .history-summary-item small{font-size:11px}#page-history .history-summary-item strong{font-size:19px}#page-history .history-transactions-head h3{font-size:12px}}
+#page-history .history-month-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:2px 0 4px}
+#page-history .history-month-chip{border:1px solid #e5e7eb;border-radius:999px;padding:10px 5px;background:#f2f4f8;color:#343943;font:inherit;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#page-history .history-month-chip.active{background:#ef5424;border-color:#ef5424;color:#fff;box-shadow:0 4px 10px #ef542433}
+#page-history .history-date-strip{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding:10px 2px 14px}
+#page-history .history-date-strip .date-chip{flex:0 0 49px;min-width:49px;scroll-snap-align:center}
+#page-history .history-transactions-head h3{font-size:13px}
 </style>
 <style id="jos-mitra-fullscreen-responsive-style">
 :root{--jos-bottom-nav-height:76px}
@@ -174,7 +180,8 @@ body{padding-bottom:0!important}
 <section id="page-history" class="page hidden">
  <div class="panel history-panel">
   <div class="history-date-heading"><div class="history-day-label">Hari</div><h2 id="historyDayTitle">Memuat tanggal...</h2></div>
-  <div id="historyDateStrip" class="date-strip history-date-strip" aria-label="Pilih tanggal riwayat"></div>
+  <div id="historyMonthStrip" class="history-month-strip" aria-label="Pilih bulan riwayat"></div>
+  <div id="historyDateStrip" class="date-strip history-date-strip" aria-label="Pilih tanggal riwayat satu bulan penuh"></div>
   <div class="history-summary-card">
    <div class="history-summary-item"><small>Total Pendapatan Hari Ini</small><strong id="historyIncome">Rp0</strong><span><b id="historyCount">0</b> Pesanan Selesai</span></div>
    <div class="history-summary-divider"></div>
@@ -204,7 +211,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
     // Sesi portal mitra harus terpisah dari sesi pelanggan.
     storageKey:'jos-mitra-auth'
   }
-});let currentUser=null,mitra=null,signup=false,selectedHistoryDate=null,historyTodayKey=null;
+});let currentUser=null,mitra=null,signup=false,selectedHistoryDate=null,historyTodayKey=null,selectedHistoryMonth=null;
 const josMitraCampaignActive=new URLSearchParams(location.search).get('kampanye')==='mitra10';
 const $=id=>document.getElementById(id);
 async function josLoadCampaignQuota(){if(!josMitraCampaignActive)return;const wrap=$('josCampaignRegionWrap');if(wrap)wrap.classList.remove('hidden');try{const {data,error}=await db.rpc('jos_mitra_campaign_quota_status');if(error)throw error;const select=$('profileRegion');if(!select)return;const selected=select.value;select.innerHTML='<option value="">Pilih wilayah pendaftaran</option>';for(const row of (data||[])){const opt=document.createElement('option');opt.value=row.wilayah;opt.textContent=row.wilayah+' — '+(row.ditutup?'KUOTA PENUH':row.tersedia+' slot tersisa');opt.disabled=!!row.ditutup;select.appendChild(opt);}select.value=selected;const info=$('josCampaignQuotaInfo');if(info)info.textContent=(data||[]).map(x=>x.wilayah+': '+x.terdaftar+'/'+x.kuota).join(' • ');}catch(err){const info=$('josCampaignQuotaInfo');if(info)info.textContent='Kuota akan diperiksa kembali saat pendaftaran dikirim.';}}
@@ -701,30 +708,33 @@ async function loadMyOrders(){const box=$('myOrders');box.innerHTML='<div class=
 async function updateOrder(id,status){if(!confirm('Ubah status pesanan menjadi '+status+'?'))return;try{const {error}=await db.rpc('jos_mitra_update_order_status',{p_order_id:String(id),p_status:status});if(error)throw error;await Promise.all([loadMyOrders(),loadHistory()]);}catch(e){alert('Gagal memperbarui status: '+e.message);}}
 function localDateKey(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day;}
 function dateFromKey(key){const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d,0,0,0,0);}
-function ensureHistoryDates(){const today=localDateKey(new Date());if(historyTodayKey!==today){historyTodayKey=today;selectedHistoryDate=today;renderHistoryDates();}}
-function renderHistoryDates(){
- const strip=$('historyDateStrip');if(!strip)return;const today=dateFromKey(historyTodayKey||localDateKey(new Date()));const dates=[];
- for(let i=6;i>=0;i--){const d=new Date(today);d.setDate(today.getDate()-i);dates.push(d);}
- strip.innerHTML=dates.map(d=>{const key=localDateKey(d),active=key===selectedHistoryDate;const weekday=d.toLocaleDateString('id-ID',{weekday:'short'}).replace('.',''),month=d.toLocaleDateString('id-ID',{month:'short'}).replace('.','');return '<button type="button" class="date-chip'+(active?' active':'')+'" data-date="'+key+'" onclick="selectHistoryDate(\''+key+'\')"><small>'+weekday+'</small><b>'+d.getDate()+'</b><span>'+month+'</span></button>';}).join('');
- requestAnimationFrame(()=>{const active=strip.querySelector('.date-chip.active');if(active)active.scrollIntoView({block:'nearest',inline:'end',behavior:'auto'});});
-}
+function monthKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function monthFromKey(key){const [y,m]=key.split('-').map(Number);return new Date(y,m-1,1,0,0,0,0);}
+function historyMonthKeys(){const now=new Date();return [0,1,2].map(offset=>{const d=new Date(now.getFullYear(),now.getMonth()-offset,1);return monthKey(d);}).reverse();}
+function ensureHistoryDates(){const now=new Date(),today=localDateKey(now),currentMonth=monthKey(now);if(!historyTodayKey)historyTodayKey=today;if(!selectedHistoryMonth)selectedHistoryMonth=currentMonth;if(!historyMonthKeys().includes(selectedHistoryMonth))selectedHistoryMonth=currentMonth;if(selectedHistoryMonth===currentMonth&&(!selectedHistoryDate||!selectedHistoryDate.startsWith(currentMonth)))selectedHistoryDate=today;if(selectedHistoryDate&& !selectedHistoryDate.startsWith(selectedHistoryMonth)){const d=monthFromKey(selectedHistoryMonth);d.setMonth(d.getMonth()+1);d.setDate(0);selectedHistoryDate=localDateKey(d);}if(!selectedHistoryDate){const d=monthFromKey(selectedHistoryMonth);d.setMonth(d.getMonth()+1);d.setDate(0);selectedHistoryDate=localDateKey(d);}}
+function renderHistoryMonths(){const host=$('historyMonthStrip');if(!host)return;const names=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];host.innerHTML=historyMonthKeys().map(key=>{const d=monthFromKey(key),label=names[d.getMonth()]+' '+d.getFullYear();return '<button type="button" class="history-month-chip'+(key===selectedHistoryMonth?' active':'')+'" onclick="selectHistoryMonth(\''+key+'\')">'+label+'</button>';}).join('');}
+function renderHistoryDates(){const strip=$('historyDateStrip');if(!strip)return;const first=monthFromKey(selectedHistoryMonth),days=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();const dates=[];for(let day=1;day<=days;day++)dates.push(new Date(first.getFullYear(),first.getMonth(),day));strip.innerHTML=dates.map(d=>{const key=localDateKey(d),active=key===selectedHistoryDate,weekday=d.toLocaleDateString('id-ID',{weekday:'short'}).replace('.',''),month=d.toLocaleDateString('id-ID',{month:'short'}).replace('.','');return '<button type="button" class="date-chip'+(active?' active':'')+'" data-date="'+key+'" onclick="selectHistoryDate(\''+key+'\')"><small>'+weekday+'</small><b>'+d.getDate()+'</b><span>'+month+'</span></button>';}).join('');requestAnimationFrame(()=>{const active=strip.querySelector('.date-chip.active');if(active)active.scrollIntoView({block:'nearest',inline:'center',behavior:'auto'});});}
+function selectHistoryMonth(key){selectedHistoryMonth=key;const now=new Date(),current=monthKey(now);if(key===current)selectedHistoryDate=localDateKey(now);else{const d=monthFromKey(key);d.setMonth(d.getMonth()+1);d.setDate(0);selectedHistoryDate=localDateKey(d);}renderHistoryMonths();renderHistoryDates();loadHistory();}
 function selectHistoryDate(key){selectedHistoryDate=key;renderHistoryDates();loadHistory();}
-function initDates(){historyTodayKey=localDateKey(new Date());selectedHistoryDate=historyTodayKey;renderHistoryDates();}
+function initDates(){historyTodayKey=localDateKey(new Date());selectedHistoryDate=historyTodayKey;selectedHistoryMonth=monthKey(new Date());renderHistoryMonths();renderHistoryDates();}
 async function loadHistory(){
- ensureHistoryDates();const box=$('historyList');box.innerHTML='<p class="sub">Memuat riwayat transaksi...</p>';
+ ensureHistoryDates();renderHistoryMonths();renderHistoryDates();const box=$('historyList');box.innerHTML='<p class="sub">Memuat riwayat transaksi...</p>';
  try{
-  const key=selectedHistoryDate||localDateKey(new Date()),day=dateFromKey(key),nextDay=new Date(day);nextDay.setDate(nextDay.getDate()+1);
-  const monthStart=new Date(day.getFullYear(),day.getMonth(),1),nextMonth=new Date(day.getFullYear(),day.getMonth()+1,1);
+  const day=dateFromKey(selectedHistoryDate),nextDay=new Date(day);nextDay.setDate(nextDay.getDate()+1);
+  const monthStart=monthFromKey(selectedHistoryMonth),nextMonth=new Date(monthStart.getFullYear(),monthStart.getMonth()+1,1);
   const dayFrom=day.toISOString(),dayTo=new Date(nextDay.getTime()-1).toISOString(),monthFrom=monthStart.toISOString(),monthTo=new Date(nextMonth.getTime()-1).toISOString();
-  const results=await Promise.all([getMyOrders(dayFrom,dayTo),getMyOrders(monthFrom,monthTo)]),dayOrders=results[0],monthOrders=results[1];
-  const rows=dayOrders.filter(o=>isCompletedOrder(o)||isCancelledOrder(o)||isAwaitingCustomerConfirmation(o)),done=rows.filter(isCompletedOrder),monthlyDone=monthOrders.filter(isCompletedOrder);
+  const monthOrders=await getMyOrders(monthFrom,monthTo);
+  const rows=monthOrders.filter(o=>{const stamp=o.dibuat_pada||o.created_at||o.createdAt;return stamp&&localDateKey(new Date(stamp))===selectedHistoryDate&&(isCompletedOrder(o)||isCancelledOrder(o)||isAwaitingCustomerConfirmation(o));});
+  const done=rows.filter(isCompletedOrder),monthlyDone=monthOrders.filter(isCompletedOrder);
   const income=done.reduce((sum,o)=>sum+Number(o.upah_mitra||0),0),monthIncome=monthlyDone.reduce((sum,o)=>sum+Number(o.upah_mitra||0),0);
   $('historyCount').textContent=done.length;$('historyIncome').textContent=rupiah(income);$('historyMonthIncome').textContent=rupiah(monthIncome);
-  $('historyMonthPeriod').textContent='Periode: '+day.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+  $('historyMonthPeriod').textContent='Periode: '+monthStart.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
   $('historyDayTitle').textContent=day.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  const shortDate=day.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'}).replace('.','');$('historyTransactionTitle').textContent='Riwayat Transaksi ('+shortDate+')';$('historyTransactionCount').textContent=rows.length+' transaksi';
-  box.innerHTML=rows.length?rows.map(o=>orderCard(o)).join(''):'<div class="empty"><div class="emoji">🗂️</div><b>Tidak ada transaksi pada tanggal ini</b><p>Pesanan selesai, dibatalkan, atau menunggu konfirmasi pada tanggal terpilih akan tampil di sini.</p></div>';
-  if(rows.some(o=>o.upah_mitra==null))box.insertAdjacentHTML('afterbegin','<div class="notice warn" style="margin-bottom:10px">Sebagian fee mitra belum tercatat. Total pendapatan hanya menjumlahkan nilai fee mitra pada pesanan berstatus Selesai.</div>');
+  const monthLabel=monthStart.toLocaleDateString('id-ID',{month:'long',year:'numeric'});$('historyTransactionTitle').textContent='Riwayat Transaksi ('+monthLabel+')';$('historyTransactionCount').textContent+='';
+  $('historyTransactionCount').textContent=monthOrders.filter(o=>isCompletedOrder(o)||isCancelledOrder(o)||isAwaitingCustomerConfirmation(o)).length+' transaksi';
+  const monthRows=monthOrders.filter(o=>isCompletedOrder(o)||isCancelledOrder(o)||isAwaitingCustomerConfirmation(o));
+  box.innerHTML=monthRows.length?monthRows.map(o=>orderCard(o)).join(''):'<div class="empty"><div class="emoji">🗂️</div><b>Belum ada transaksi pada bulan ini</b><p>Pesanan selesai, dibatalkan, atau menunggu konfirmasi selama satu bulan penuh akan tampil di sini.</p></div>';
+  if(monthRows.some(o=>o.upah_mitra==null))box.insertAdjacentHTML('afterbegin','<div class="notice warn" style="margin-bottom:10px">Sebagian fee mitra belum tercatat. Total pendapatan hanya menjumlahkan nilai fee mitra pada pesanan berstatus Selesai.</div>');
  }catch(e){box.innerHTML='<div class="notice warn">Gagal memuat riwayat: '+esc(e.message)+'</div>';}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mitra?.status_akun==='aktif'&&!$('page-history').classList.contains('hidden')){const before=historyTodayKey;ensureHistoryDates();if(before!==historyTodayKey)loadHistory();}});

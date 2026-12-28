@@ -73,6 +73,9 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(true);
         settings.setGeolocationEnabled(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        // APK: always request the latest Mitra portal instead of an old WebView cache.
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        webView.clearCache(true);
 
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setWebViewClient(new WebViewClient() {
@@ -93,6 +96,12 @@ public class MainActivity extends Activity {
             @Override public void onPageFinished(WebView view, String url) {
                 progress.setProgress(100);
                 progress.setVisibility(View.GONE);
+                // Remove this APK's stale service-worker/cache copy once, then reload from production.
+                if (url != null && !url.contains("jos_apk_refresh=7")) {
+                    view.evaluateJavascript("(async function(){try{if('serviceWorker' in navigator){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.unregister()));}if(window.caches){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)));}}catch(e){}const u=new URL(location.href);u.searchParams.set('jos_apk_refresh','7');location.replace(u.toString());})();", null);
+                } else if (url != null && url.contains("jos_apk_refresh=7")) {
+                    view.evaluateJavascript("(function(){const u=new URL(location.href);u.searchParams.delete('jos_apk_refresh');history.replaceState(null,'',u.pathname+u.search+u.hash);})();", null);
+                }
             }
         });
         webView.addJavascriptInterface(new JosAndroidBridge(), "JOSAndroid");

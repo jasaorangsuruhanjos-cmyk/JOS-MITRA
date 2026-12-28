@@ -722,10 +722,10 @@ async function loadHistory(){
  try{
   const day=dateFromKey(selectedHistoryDate),nextDay=new Date(day);nextDay.setDate(nextDay.getDate()+1);
   const monthStart=monthFromKey(selectedHistoryMonth),nextMonth=new Date(monthStart.getFullYear(),monthStart.getMonth()+1,1);
-  const dayFrom=day.toISOString(),dayTo=new Date(nextDay.getTime()-1).toISOString(),monthFrom=monthStart.toISOString(),monthTo=new Date(nextMonth.getTime()-1).toISOString();
+  const monthFrom=monthStart.toISOString(),monthTo=new Date(nextMonth.getTime()-1).toISOString();
   const monthOrders=await getMyOrders(monthFrom,monthTo);
-  const rows=monthOrders.filter(o=>{const stamp=o.dibuat_pada||o.created_at||o.createdAt;return stamp&&localDateKey(new Date(stamp))===selectedHistoryDate&&(isCompletedOrder(o)||isCancelledOrder(o)||isAwaitingCustomerConfirmation(o));});
-  const done=rows.filter(isCompletedOrder),monthlyDone=monthOrders.filter(isCompletedOrder);
+  const dayRows=monthOrders.filter(o=>{const stamp=getOrderHistoryDate(o);return stamp&&localDateKey(new Date(stamp))===selectedHistoryDate;});
+  const done=dayRows.filter(isCompletedOrder),monthlyDone=monthOrders.filter(isCompletedOrder);
   const income=done.reduce((sum,o)=>sum+Number(o.upah_mitra||0),0),monthIncome=monthlyDone.reduce((sum,o)=>sum+Number(o.upah_mitra||0),0);
   $('historyCount').textContent=done.length;$('historyIncome').textContent=rupiah(income);$('historyMonthIncome').textContent=rupiah(monthIncome);
   $('historyMonthPeriod').textContent='Periode: '+monthStart.toLocaleDateString('id-ID',{month:'long',year:'numeric'});

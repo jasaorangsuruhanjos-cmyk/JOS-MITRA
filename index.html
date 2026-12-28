@@ -64,6 +64,14 @@ body>.wrap{margin-top:14px!important}
 #page-history .history-breakdown-row strong{white-space:nowrap;font-size:13px;color:#222}
 #page-history .history-breakdown-total{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:11px 0 20px;padding:12px;border-radius:12px;background:#fff0e6;color:#222;font-size:12px}
 #page-history .history-breakdown-total strong{color:#ef5424;font-size:16px;white-space:nowrap}
+#page-history .history-order-detail{margin:9px 10px;border:1px solid #e5e7eb;border-radius:13px;background:#fff;overflow:hidden}
+#page-history .history-order-detail>summary{list-style:none;display:flex;flex-direction:column;gap:5px;padding:13px 14px;cursor:pointer}
+#page-history .history-order-detail>summary::-webkit-details-marker{display:none}
+#page-history .history-order-code{font-size:13px;font-weight:900;color:#1f513f;overflow-wrap:anywhere}
+#page-history .history-order-service{font-size:12px;color:#444;font-weight:650}
+#page-history .history-order-expand{font-size:11px;color:#ef5424;font-weight:800;margin-top:2px}
+#page-history .history-order-detail[open]>summary{background:#fff8f4;border-bottom:1px solid #f1e4dc}
+#page-history .history-order-detail>.order{margin:0;border:0;border-radius:0;box-shadow:none}
 #page-history .history-transactions{border:1px solid #e7e7eb;border-radius:15px;overflow:hidden;background:#fff}
 #page-history .history-transactions-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 11px;background:#faf9fb;border-bottom:1px solid #ececf0}
 #page-history .history-transactions-head h3{font-size:13px;margin:0}
@@ -724,17 +732,21 @@ async function loadHistory(){
   const monthStart=monthFromKey(selectedHistoryMonth),nextMonth=new Date(monthStart.getFullYear(),monthStart.getMonth()+1,1);
   const monthFrom=monthStart.toISOString(),monthTo=new Date(nextMonth.getTime()-1).toISOString();
   const monthOrders=await getMyOrders(monthFrom,monthTo);
-  const dayRows=monthOrders.filter(o=>{const stamp=getOrderHistoryDate(o);return stamp&&localDateKey(new Date(stamp))===selectedHistoryDate;});
+  const dayRows=monthOrders.filter(o=>{const stamp=getOrderHistoryDate(o);return stamp&&localDateKey(new Date(stamp))===selectedHistoryDate&&(isCompletedOrder(o)||isCancelledOrder(o)||isAwaitingCustomerConfirmation(o));});
   const done=dayRows.filter(isCompletedOrder),monthlyDone=monthOrders.filter(isCompletedOrder);
   const income=done.reduce((sum,o)=>sum+Number(o.upah_mitra||0),0),monthIncome=monthlyDone.reduce((sum,o)=>sum+Number(o.upah_mitra||0),0);
   $('historyCount').textContent=done.length;$('historyIncome').textContent=rupiah(income);$('historyMonthIncome').textContent=rupiah(monthIncome);
   $('historyMonthPeriod').textContent='Periode: '+monthStart.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
   $('historyDayTitle').textContent=day.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  const monthLabel=monthStart.toLocaleDateString('id-ID',{month:'long',year:'numeric'});$('historyTransactionTitle').textContent='Riwayat Transaksi ('+monthLabel+')';$('historyTransactionCount').textContent+='';
-  $('historyTransactionCount').textContent=monthOrders.filter(o=>isCompletedOrder(o)||isCancelledOrder(o)||isAwaitingCustomerConfirmation(o)).length+' transaksi';
-  const monthRows=monthOrders.filter(o=>isCompletedOrder(o)||isCancelledOrder(o)||isAwaitingCustomerConfirmation(o));
-  box.innerHTML=monthRows.length?monthRows.map(o=>orderCard(o)).join(''):'<div class="empty"><div class="emoji">🗂️</div><b>Belum ada transaksi pada bulan ini</b><p>Pesanan selesai, dibatalkan, atau menunggu konfirmasi selama satu bulan penuh akan tampil di sini.</p></div>';
-  if(monthRows.some(o=>o.upah_mitra==null))box.insertAdjacentHTML('afterbegin','<div class="notice warn" style="margin-bottom:10px">Sebagian fee mitra belum tercatat. Total pendapatan hanya menjumlahkan nilai fee mitra pada pesanan berstatus Selesai.</div>');
+  const dayLabel=day.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  $('historyTransactionTitle').textContent='Riwayat Transaksi ('+dayLabel+')';
+  $('historyTransactionCount').textContent=dayRows.length+' transaksi';
+  const compactRows=dayRows.map(o=>{
+   const code=esc(o.kode_order||'-'),service=esc(o.nama_layanan||o.layanan||'Layanan JOS');
+   return '<details class="history-order-detail"><summary><span class="history-order-code">'+code+'</span><span class="history-order-service">'+service+'</span><span class="history-order-expand">Lihat detail⌄</span></summary>'+orderCard(o)+'</details>';
+  }).join('');
+  box.innerHTML=dayRows.length?compactRows:'<div class="empty"><div class="emoji">🗂️</div><b>Tidak ada transaksi pada tanggal ini</b><p>Pilih tanggal lain untuk melihat riwayat pesanan pada hari tersebut.</p></div>';
+  if(dayRows.some(o=>o.upah_mitra==null))box.insertAdjacentHTML('afterbegin','<div class="notice warn" style="margin-bottom:10px">Sebagian fee mitra belum tercatat. Total pendapatan hanya menjumlahkan nilai fee mitra pada pesanan berstatus Selesai.</div>');
  }catch(e){box.innerHTML='<div class="notice warn">Gagal memuat riwayat: '+esc(e.message)+'</div>';}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mitra?.status_akun==='aktif'&&!$('page-history').classList.contains('hidden')){const before=historyTodayKey;ensureHistoryDates();if(before!==historyTodayKey)loadHistory();}});

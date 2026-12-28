@@ -1053,42 +1053,49 @@ let josMitraRatingAutoEventsBound=false;
 function josMitraStartRatingAutoRefresh(){
  if(josMitraRatingAutoTimer===null){
   josMitraRatingAutoTimer=setInterval(()=>{
-   if(!document.hidden && $('josMitraRatingPanel'))josMitraLoadRatings();
+   if(!document.hidden && $('josMitraProfileRating'))josMitraLoadRatings();
   },30000);
  }
  if(!josMitraRatingAutoEventsBound){
   josMitraRatingAutoEventsBound=true;
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden && $('josMitraRatingPanel'))josMitraLoadRatings();});
-  window.addEventListener('focus',()=>{if($('josMitraRatingPanel'))josMitraLoadRatings();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden && $('josMitraProfileRating'))josMitraLoadRatings();});
+  window.addEventListener('focus',()=>{if($('josMitraProfileRating'))josMitraLoadRatings();});
   try{
    db.channel('jos-mitra-rating-live')
     .on('postgres_changes',{event:'*',schema:'public',table:'order_ratings'},()=>{
-     if($('josMitraRatingPanel'))josMitraLoadRatings();
+     if($('josMitraProfileRating'))josMitraLoadRatings();
     }).subscribe();
   }catch(e){console.warn('Realtime rating belum tersedia; pembaruan otomatis tetap berjalan.',e);}
  }
 }
 async function josMitraLoadRatings(){
- const summary=$('josMitraRatingSummary'),list=$('josMitraRatingList');
- if(!summary||!list)return;
- summary.textContent='Memuat penilaian...';list.innerHTML='';
+ const summary=$('josMitraRatingSummary'),list=$('josMitraRatingList'),profileRating=$('josMitraProfileRating');
+ // Halaman Akun Mitra hanya memiliki elemen rating profil; panel ulasan bersifat opsional.
+ if(!summary&&!list&&!profileRating)return;
+ if(summary)summary.textContent='Memuat penilaian...';
+ if(list)list.innerHTML='';
  try{
   const {data,error}=await db.rpc('jos_mitra_ambil_penilaian_saya');
   if(error)throw error;
   const rows=Array.isArray(data)?data:[];
   if(!rows.length){
-   summary.innerHTML='<div style="font-size:27px;font-weight:900;color:#b77900">— / 5</div><div>Belum ada penilaian pelanggan untuk pesanan Anda.</div>';const profileRating=$('josMitraProfileRating');if(profileRating)profileRating.textContent='Belum ada penilaian';
+   if(summary)summary.innerHTML='<div style="font-size:27px;font-weight:900;color:#b77900">— / 5</div><div>Belum ada penilaian pelanggan untuk pesanan Anda.</div>';
+   if(list)list.innerHTML='';
+   if(profileRating)profileRating.textContent='Belum ada penilaian';
    return;
   }
   const avg=rows.reduce((sum,r)=>sum+Number(r.rating||0),0)/rows.length;
-  summary.innerHTML='<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><strong style="font-size:32px;color:#b77900">'+avg.toFixed(2)+'</strong><div><div style="font-size:22px;letter-spacing:2px;color:#d99a00">'+('★'.repeat(Math.round(avg)))+('☆'.repeat(5-Math.round(avg)))+'</div><small>'+rows.length+' penilaian pelanggan</small></div></div>';const profileRating=$('josMitraProfileRating');if(profileRating)profileRating.textContent='⭐ '+avg.toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+' · '+rows.length+' penilaian';
-  list.innerHTML=rows.map(r=>{
+  if(summary)summary.innerHTML='<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><strong style="font-size:32px;color:#b77900">'+avg.toFixed(2)+'</strong><div><div style="font-size:22px;letter-spacing:2px;color:#d99a00">'+('★'.repeat(Math.round(avg)))+('☆'.repeat(5-Math.round(avg)))+'</div><small>'+rows.length+' penilaian pelanggan</small></div></div>';
+  if(profileRating)profileRating.innerHTML='<span style="color:#d99a00;letter-spacing:1px">'+('★'.repeat(Math.round(avg)))+('☆'.repeat(5-Math.round(avg)))+'</span> '+avg.toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+' · '+rows.length+' ulasan';
+  if(list)list.innerHTML=rows.map(r=>{
    const score=Math.max(1,Math.min(5,Number(r.rating)||0));
    const date=r.rated_at?new Date(r.rated_at).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'-';
    return '<article style="padding:11px 0;border-top:1px solid #e5eee8"><div style="font-size:18px;color:#d99a00">'+('★'.repeat(score))+('☆'.repeat(5-score))+'</div><b>'+esc(r.nama_layanan||'Pesanan JOS')+'</b><div class="meta">Kode pesanan: '+esc(r.kode_order||'-')+' · '+esc(date)+'</div><p style="margin:7px 0 0;white-space:pre-wrap;color:#52665a">'+esc(r.review||'Pelanggan tidak menambahkan ulasan.')+'</p></article>';
   }).join('');
  }catch(e){
-  summary.textContent='Penilaian belum dapat dimuat: '+(e.message||'Silakan coba kembali.');
+  if(summary)summary.textContent='Penilaian belum dapat dimuat: '+(e.message||'Silakan coba kembali.');
+  if(profileRating)profileRating.textContent='Rating belum dapat dimuat';
+  console.error('Gagal memuat rating Mitra:',e);
  }
 }
 function renderAccount(){const p=mitra||{};const photo=p.foto_profil_url?`<img class="avatar" src="${esc(p.foto_profil_url)}" alt="Foto profil mitra">`:`<div class="avatar" style="display:grid;place-items:center;font-size:26px;color:#16834b">👤</div>`;$('accountCard').innerHTML=`<div class="profile">${photo}<div><b style="font-size:16px">${esc(p.nama_lengkap||'Mitra JOS')}</b><div id="josMitraProfileRating" style="margin-top:5px;font-size:15px;font-weight:850;color:#8a6a25">Belum ada penilaian</div><div class="meta" style="margin-top:4px"><span class="badge green">Aktif</span></div></div></div><div class="order" style="margin-top:16px"><div class="meta">NOMOR WHATSAPP</div><b>${esc(p.whatsapp||'-')}</b><div class="meta" style="margin-top:12px">EMAIL</div><b>${esc(currentUser?.email||'-')}</b><div class="meta" style="margin-top:12px">ALAMAT</div><b>${esc(p.alamat_domisili||'-')}${p.kota?' • '+esc(p.kota):''}</b><div class="meta" style="margin-top:12px">KEAHLIAN</div><b>${esc((p.layanan_keahlian||[]).join(', ')||'-')}</b></div>

@@ -145,6 +145,12 @@ public class MainActivity extends Activity {
         refreshFcmToken();
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        // Refresh after returning from Android permission/settings screens and whenever the app resumes.
+        if (webView != null) refreshFcmToken();
+    }
+
     private class JosAndroidBridge {
         @JavascriptInterface public boolean areNotificationsEnabled() {
             return NotificationManagerCompat.from(MainActivity.this).areNotificationsEnabled();
@@ -202,22 +208,33 @@ public class MainActivity extends Activity {
     private void refreshFcmToken() {
         try {
             FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
-                if (!task.isSuccessful() || task.getResult() == null) return;
-                String token = task.getResult();
+                if (!task.isSuccessful() || task.getResult() == null) {
+                    Exception failure = task.getException();
+                    String detail = failure == null ? "Firebase tidak mengembalikan token." : failure.getClass().getSimpleName() + ": " + String.valueOf(failure.getMessage());
+                    android.util.Log.e("JOS-Mitra-FCM", "Gagal mengambil token FCM: " + detail, failure);
+                    notifyWebViewToken("", detail);
+                    return;
+                }
+                String token = task.getResult().trim();
+                if (token.isEmpty()) {
+                    notifyWebViewToken("", "Firebase mengembalikan token kosong.");
+                    return;
+                }
                 getSharedPreferences("jos_mitra_push", MODE_PRIVATE).edit().putString("fcm_token", token).apply();
-                notifyWebViewToken(token);
+                notifyWebViewToken(token, "");
             });
         } catch (Exception e) {
             android.util.Log.e("JOS-Mitra-FCM", "Gagal mengambil token FCM", e);
         }
     }
 
-    private void notifyWebViewToken(String token) {
-        if (webView == null || token == null || token.isEmpty()) return;
-        String quoted = JSONObject.quote(token);
+    private void notifyWebViewToken(String token, String error) {
+        if (webView == null) return;
+        String quotedToken = JSONObject.quote(token == null ? "" : token);
+        String quotedError = JSONObject.quote(error == null ? "" : error);
         mainHandler.post(() -> {
             if (webView != null) webView.evaluateJavascript(
-                "if(window.josOnFcmToken){window.josOnFcmToken(" + quoted + ");}", null);
+                "if(window.josOnFcmToken){window.josOnFcmToken(" + quotedToken + "," + quotedError + ");}", null);
         });
     }
 

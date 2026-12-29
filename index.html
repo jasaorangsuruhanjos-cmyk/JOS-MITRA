@@ -755,36 +755,52 @@ const JOS_VAPID_PUBLIC_KEY='BHzXDi_mgQ6FreNCOgjL5y7caK5uDGxdiuMzB0bKFrnD0jXfnbYO
 
 // Ambil token FCM dengan menunggu bridge Android selesai inisialisasi.
 // Pada sebagian HP/versi Android, token tidak langsung tersedia setelah WebView dibuka.
+// Bridge callback dari native APK. Token dan error dikirim dari Firebase Task.
+window.josOnFcmToken=function(token,error){
+  window.__josMitraFcmToken=String(token||'').trim();
+  window.__josMitraFcmError=String(error||'');
+};
+
 async function josWaitForAndroidFcmToken({timeoutMs=30000,intervalMs=700}={}){
-  if(!window.JOSAndroid)throw new Error('Bridge notifikasi APK JOS tidak ditemukan. Perbarui/buka melalui aplikasi JOS Mitra.');
+  if(!window.JOSAndroid)throw new Error('Bridge notifikasi APK JOS tidak ditemukan. Buka melalui aplikasi JOS Mitra terbaru.');
+  if(!navigator.onLine)throw new Error('HP belum terhubung internet. Sambungkan internet lalu coba lagi.');
+  let lastNativeError='';
+  let lastRefresh=0;
   const started=Date.now();
-  let lastError=null;
-  while(Date.now()-started<timeoutMs){
-    if(!navigator.onLine){
-      await new Promise(resolve=>setTimeout(resolve,intervalMs));
-      continue;
-    }
+  window.__josMitraFcmToken=String(window.JOSAndroid.getFcmToken?.()||'').trim();
+  window.__josMitraFcmError='';
+  const requestRefresh=()=>{
     try{
-      if(typeof window.JOSAndroid.areNotificationsEnabled==='function' &&
-         !window.JOSAndroid.areNotificationsEnabled()){
-        await new Promise(resolve=>setTimeout(resolve,intervalMs));
-        continue;
+      if(typeof window.JOSAndroid.refreshFcmToken==='function'){
+        window.JOSAndroid.refreshFcmToken();
+        lastRefresh=Date.now();
       }
-      if(typeof window.JOSAndroid.getFcmToken==='function'){
-        const value=await Promise.resolve(window.JOSAndroid.getFcmToken());
-        const token=String(value||'').trim();
+    }catch(error){lastNativeError=error?.message||String(error);}
+  };
+  requestRefresh();
+  while(Date.now()-started<timeoutMs){
+    if(!navigator.onLine)throw new Error('HP kehilangan koneksi internet. Sambungkan internet lalu coba lagi.');
+    try{
+      const enabled=typeof window.JOSAndroid.areNotificationsEnabled!=='function' ||
+        window.JOSAndroid.areNotificationsEnabled();
+      if(enabled){
+        const token=String(window.JOSAndroid.getFcmToken?.()||window.__josMitraFcmToken||'').trim();
         if(token)return token;
-      }else{
-        throw new Error('Fungsi token FCM belum tersedia pada APK ini.');
       }
-    }catch(error){lastError=error;}
+    }catch(error){lastNativeError=error?.message||String(error);}
+    if(window.__josMitraFcmError)lastNativeError=window.__josMitraFcmError;
+    if(Date.now()-lastRefresh>=5000)requestRefresh();
     await new Promise(resolve=>setTimeout(resolve,intervalMs));
   }
-  if(!navigator.onLine)throw new Error('HP belum terhubung internet. Sambungkan internet lalu coba lagi.');
-  if(lastError && /belum tersedia|not initialized|SERVICE_NOT_AVAILABLE/i.test(lastError.message||'')){
-    throw new Error('Layanan Firebase masih menyiapkan token. Tunggu sebentar lalu tekan aktifkan kembali.');
+  if(lastNativeError){
+    const reason=lastNativeError.toLowerCase();
+    if(/service_not_available|unavailable|network|timeout/.test(reason))
+      throw new Error('Firebase belum dapat dihubungi. Periksa internet dan layanan Google Play, lalu coba lagi. Detail: '+lastNativeError);
+    if(/missing_instanceid|google play|play services/.test(reason))
+      throw new Error('Layanan Google Play pada HP belum siap untuk Firebase. Perbarui Google Play Services lalu coba lagi.');
+    throw new Error('Firebase gagal membuat token perangkat: '+lastNativeError);
   }
-  throw new Error('Token FCM belum tersedia setelah menunggu 30 detik. Pastikan Google Play Services aktif dan coba lagi.');
+  throw new Error('Firebase belum mengirim token ke APK. Pastikan Google Play Services aktif, internet stabil, lalu coba lagi.');
 }
 
 async function josRegisterFcmToken(token){

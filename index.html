@@ -753,6 +753,40 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mitra?.st
 // Pengaturan notifikasi pesanan baru: tersimpan khusus di perangkat mitra ini.
 const JOS_VAPID_PUBLIC_KEY='BHzXDi_mgQ6FreNCOgjL5y7caK5uDGxdiuMzB0bKFrnD0jXfnbYOMrKPi8zO3Lm9_8s0I5OrTmBLOTpBvYxB4sc';
 
+// Ambil token FCM dengan menunggu bridge Android selesai inisialisasi.
+// Pada sebagian HP/versi Android, token tidak langsung tersedia setelah WebView dibuka.
+async function josWaitForAndroidFcmToken({timeoutMs=30000,intervalMs=700}={}){
+  if(!window.JOSAndroid)throw new Error('Bridge notifikasi APK JOS tidak ditemukan. Perbarui/buka melalui aplikasi JOS Mitra.');
+  const started=Date.now();
+  let lastError=null;
+  while(Date.now()-started<timeoutMs){
+    if(!navigator.onLine){
+      await new Promise(resolve=>setTimeout(resolve,intervalMs));
+      continue;
+    }
+    try{
+      if(typeof window.JOSAndroid.areNotificationsEnabled==='function' &&
+         !window.JOSAndroid.areNotificationsEnabled()){
+        await new Promise(resolve=>setTimeout(resolve,intervalMs));
+        continue;
+      }
+      if(typeof window.JOSAndroid.getFcmToken==='function'){
+        const value=await Promise.resolve(window.JOSAndroid.getFcmToken());
+        const token=String(value||'').trim();
+        if(token)return token;
+      }else{
+        throw new Error('Fungsi token FCM belum tersedia pada APK ini.');
+      }
+    }catch(error){lastError=error;}
+    await new Promise(resolve=>setTimeout(resolve,intervalMs));
+  }
+  if(!navigator.onLine)throw new Error('HP belum terhubung internet. Sambungkan internet lalu coba lagi.');
+  if(lastError && /belum tersedia|not initialized|SERVICE_NOT_AVAILABLE/i.test(lastError.message||'')){
+    throw new Error('Layanan Firebase masih menyiapkan token. Tunggu sebentar lalu tekan aktifkan kembali.');
+  }
+  throw new Error('Token FCM belum tersedia setelah menunggu 30 detik. Pastikan Google Play Services aktif dan coba lagi.');
+}
+
 async function josRegisterFcmToken(token){
   if(!currentUser?.id)throw new Error('Sesi mitra tidak ditemukan. Silakan login kembali.');
   const cleanToken=String(token||'').trim();
@@ -826,14 +860,15 @@ async function josHandleEnableWebPush(){
   if(messageBox){messageBox.textContent='Meminta izin dan mendaftarkan perangkat...';messageBox.classList.remove('err');}
   try{
     if(window.JOSAndroid){
-      if(!window.JOSAndroid.areNotificationsEnabled()){
-        window.JOSAndroid.requestNotifications();
-        if(messageBox)messageBox.textContent='Silakan izinkan notifikasi pada dialog Android. Status akan diperiksa kembali.';
-        setTimeout(()=>josSyncPushButtonState(),1500);
-        return;
+      if(typeof window.JOSAndroid.areNotificationsEnabled==='function' &&
+         !window.JOSAndroid.areNotificationsEnabled()){
+        if(typeof window.JOSAndroid.requestNotifications==='function'){
+          window.JOSAndroid.requestNotifications();
+        }
+        if(messageBox)messageBox.textContent='Menunggu izin notifikasi Android. Pilih Izinkan pada dialog HP...';
       }
-      const token=String(window.JOSAndroid.getFcmToken()||'');
-      if(!token)throw new Error('Token perangkat belum tersedia. Pastikan HP terhubung internet lalu coba lagi.');
+      if(messageBox)messageBox.textContent='Menghubungkan ke Firebase dan menyiapkan token perangkat...';
+      const token=await josWaitForAndroidFcmToken({timeoutMs:30000});
       await josRegisterFcmToken(token);
       if(messageBox)messageBox.textContent='✓ Token FCM berhasil didaftarkan ke akun Mitra JOS.';
       if(button)button.textContent='✓ Notifikasi HP aktif';
@@ -856,7 +891,7 @@ async function josSyncPushButtonState(){
     if(!button)return;
     try{
       const enabled=!!window.JOSAndroid.areNotificationsEnabled();
-      const token=String(window.JOSAndroid.getFcmToken()||'');
+      const token=enabled?await josWaitForAndroidFcmToken({timeoutMs:2500,intervalMs:500}).catch(()=> ''):'';
       if(enabled&&token){
         await josRegisterFcmToken(token);
         button.textContent='✓ Notifikasi HP aktif';
@@ -999,8 +1034,7 @@ async function testMitraPushDelivery(){
   try{
     if(!window.JOSAndroid)throw new Error('Tes FCM ini tersedia melalui APK JOS Mitra.');
     if(!window.JOSAndroid.areNotificationsEnabled())throw new Error('Izin notifikasi Android belum aktif.');
-    const token=String(window.JOSAndroid.getFcmToken()||'');
-    if(!token)throw new Error('Token FCM belum tersedia. Tekan Aktifkan notifikasi di HP terlebih dahulu.');
+    const token=await josWaitForAndroidFcmToken({timeoutMs:30000});
     await josRegisterFcmToken(token);
     const {data,error}=await db.functions.invoke('jos-fcm-dispatch',{body:{test:true}});
     if(error)throw error;
@@ -1203,7 +1237,7 @@ boot();
 // PWA JOS Mitra — khusus subdomain mitra.jasaorangsuruhan.my.id.
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('./service-worker.js?v=jos-mitra-app-v10',{scope:'./'})
+    navigator.serviceWorker.register('./service-worker.js?v=jos-mitra-app-v11',{scope:'./'})
       .catch(error=>console.error('Service Worker JOS Mitra:',error));
   });
 }

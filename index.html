@@ -449,16 +449,50 @@ function rushHourMitraAction(o){
  return rushHourEvidenceForm(o,'Menuju Lokasi','Mitra dalam perjalanan','Unggah foto & mulai perjalanan');
 }
 
+function getMitraOrderService(o){
+ const direct=o.nama_layanan||o.layanan||o.jenis_layanan||o.kategori_layanan||o.service_name||'';
+ if(String(direct).trim())return String(direct).trim();
+ let d=String(o.deskripsi||o.detail_pesanan||o.detail||'-').trim();
+ d=d.split(/\s*[|•]\s*(?:rincian|catatan|note|instruksi|tanggal|jam|waktu|jumlah mitra)\s*:/i)[0];
+ d=d.replace(/\s*[—–-]\s*Rp\s*[\d.,]+(?:\s*\/\s*mitra|\s*per\s*mitra)?/gi,'');
+ d=d.replace(/(?:\s*[|•]\s*)?(?:komisi|potongan)\s*(?:admin\s*)?(?:JOS)?\s*(?:20\s*%)?\s*:?\s*Rp?\s*[\d.,]*/gi,'');
+ d=d.replace(/(?:\s*[|•]\s*)?(?:fee|pendapatan)\s*(?:(?:bersih\s*)?(?:per\s*)?mitra|mitra\s*bersih)\s*:?\s*Rp?\s*[\d.,]*/gi,'');
+ d=d.replace(/^\s*(?:detail pekerjaan|pekerjaan|layanan)\s*:\s*/i,'').trim();
+ return d||'-';
+}
+function getMitraOrderNote(o){
+ const direct=o.rincian_pekerjaan||o.catatan_pelanggan||o.catatan||o.note||o.notes||o.instruksi_pelanggan||o.instruksi||o.keterangan||'';
+ if(String(direct).trim())return String(direct).trim();
+ const d=String(o.deskripsi||o.detail_pesanan||o.detail||o.deskripsi_pesanan||'');
+ const m=d.match(/(?:^|[|•]\s*)(?:rincian|catatan(?: pelanggan)?|note|instruksi(?: pelanggan)?)\s*:\s*([\s\S]*?)(?=\s*[|•]\s*(?:tanggal|jam|waktu|jumlah mitra|fee|pendapatan|admin)\s*:|$)/i);
+ return m?.[1]?.trim()||'-';
+}
+function getMitraOrderSchedule(o){
+ const d=String(o.deskripsi||o.detail_pesanan||o.detail||o.deskripsi_pesanan||'');
+ const pick=(keys,pattern)=>{for(const k of keys){const v=o?.[k];if(v!==undefined&&v!==null&&String(v).trim())return String(v).trim();}const m=d.match(pattern);return m?.[1]?.trim()||'';};
+ const date=pick(['tanggal_pengerjaan','tanggal_pelaksanaan','tanggal_layanan','tanggal_booking','tanggal_pesanan','tanggal','scheduled_date','booking_date'],/(?:^|[|•]\s*)tanggal(?: pengerjaan| pelaksanaan| layanan)?\s*:\s*([^|•\n]+)/i);
+ const time=pick(['waktu_pengerjaan','jam_pengerjaan','jam_pelaksanaan','jam_layanan','jam_booking','jam','waktu','scheduled_time','booking_time'],/(?:^|[|•]\s*)(?:jam|waktu)(?: pengerjaan| pelaksanaan| layanan)?\s*:\s*([^|•\n]+)/i);
+ const formatDate=v=>{
+  if(!v)return '';
+  const raw=String(v).trim(),m=raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const dt=m?new Date(Number(m[1]),Number(m[2])-1,Number(m[3])):new Date(raw);
+  return Number.isNaN(dt.getTime())?raw:dt.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+ };
+ return [formatDate(date),time].filter(Boolean).join(', ')||'-';
+}
 function orderCard(o,buttons=''){
  const fee=o.upah_mitra==null?'Belum ditetapkan':rupiah(o.upah_mitra);
  const quota=getOrderMitraCount(o),joined=Number(o._joinedCount??o.jumlah_mitra_bergabung??0);
  const role=o._isCoordinator===true?'<span class="badge green">Koordinator</span>':o._isMember?'<span class="badge">Anggota tim</span>':'';
- const teamNames=(o._teamNames||[]).length?`<div class="meta" style="margin-top:5px"><b>Anggota tim:</b> ${o._teamNames.map(n=>esc(n)).join(', ')}</div>`:'';
- const evidence=(o._evidence||[]).length?`<div class="evidence-box"><b>Timeline bukti tim</b>${o._evidence.map(e=>`<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><b>${esc(e.tahap)}</b><div class="meta">${esc(e.nama_mitra)} • ${esc(e.created_at?new Date(e.created_at).toLocaleString('id-ID'):'')}</div>${e.catatan?`<div class="meta">${esc(e.catatan)}</div>`:''}${e.foto_url?`<a href="${esc(e.foto_url)}" target="_blank" rel="noopener"><img src="${esc(e.foto_url)}" alt="Bukti ${esc(e.tahap)}" style="display:block;width:100%;max-height:220px;object-fit:contain;border-radius:9px;margin-top:6px;background:#f4f8fc"></a>`:''}</div>`).join('')}</div>`:'';
+ const teamNames=(o._teamNames||[]).length?'<div class="meta" style="margin-top:5px"><b>Anggota tim:</b> '+o._teamNames.map(n=>esc(n)).join(', ')+'</div>':'';
+ const evidence=(o._evidence||[]).length?'<div class="evidence-box"><b>Timeline bukti tim</b>'+o._evidence.map(e=>'<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><b>'+esc(e.tahap)+'</b><div class="meta">'+esc(e.nama_mitra)+' • '+esc(e.created_at?new Date(e.created_at).toLocaleString('id-ID'):'')+'</div>'+(e.catatan?'<div class="meta">'+esc(e.catatan)+'</div>':'')+(e.foto_url?'<a href="'+esc(e.foto_url)+'" target="_blank" rel="noopener"><img src="'+esc(e.foto_url)+'" alt="Bukti '+esc(e.tahap)+'" style="display:block;width:100%;max-height:220px;object-fit:contain;border-radius:9px;margin-top:6px;background:#f4f8fc"></a>':'')+'</div>').join('')+'</div>':'';
  const feePayment=o._feePayout?'<div class="notice" style="margin-top:10px"><b>Fee mitra:</b> ✅ Sudah dibayar • '+rupiah(o._feePayout.amount)+'<br><small>Referensi: '+esc(o._feePayout.transfer_reference)+' • '+esc(new Date(o._feePayout.paid_at).toLocaleString('id-ID'))+'</small></div>':'<div class="notice warn" style="margin-top:10px"><b>Fee mitra:</b> Belum dibayar</div>';
- const rhPayment=o._sourceApp==='RUSH HOUR'?`<div class="notice ${o.payment_status==='paid'?'':'warn'}" style="margin-top:10px"><b>Pembayaran RUSH HOUR:</b> ${o.payment_status==='paid'?'✅ Pembayaran Terverifikasi':'Menunggu verifikasi pembayaran pelanggan.'}</div>`:'';
- const gpsStatus=String(o.status||"").toLowerCase(); const gpsNote=(gpsStatus.includes("perjalanan")||gpsStatus.includes("menuju lokasi")||gpsStatus.includes("pengerjaan"))?`<div class="jos-gps-note" id="jos-gps-note-${esc(o.id)}">📍 GPS akan aktif saat perjalanan dimulai.</div>`:"";
- return `<article class="order" data-order-gps="${esc(o.id)}">${o._sourceApp==="RUSH HOUR"?josRushHourTag():""}<div class="meta" style="font-size:12px;line-height:1.9;color:var(--ink)"><b>Kode:</b> ${esc(o.kode_order||'-')}<br><b>Status:</b> ${esc(o.status||'-')}<br>${role?`<b>Peran:</b> ${role}<br>`:''}<b>Nama:</b> ${esc(o.nama_pelanggan||'-')}<br><b>Alamat:</b> ${esc(o.alamat||'-')}<br><a class=\"jos-google-maps-order-link\" href=\"https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(o.alamat||'')}&travelmode=driving\" target=\"_blank\" rel=\"noopener\">📍 Lihat alamat di peta</a><br><b>Detail:</b> ${esc(getOrderDetailForMitra(o))}<br><b>Jumlah mitra:</b> ${joined}/${quota}<br><b>Pendapatan yang diterima:</b> ${esc(fee)}</div>${teamNames}${feePayment}${rhPayment}${evidence}${gpsNote}${buttons}</article>`;
+ const rhPayment=o._sourceApp==='RUSH HOUR'?'<div class="notice '+(o.payment_status==='paid'?'':'warn')+'" style="margin-top:10px"><b>Pembayaran RUSH HOUR:</b> '+(o.payment_status==='paid'?'✅ Pembayaran Terverifikasi':'Menunggu verifikasi pembayaran pelanggan.')+'</div>':'';
+ const gpsStatus=String(o.status||'').toLowerCase();
+ const gpsNote=(gpsStatus.includes('perjalanan')||gpsStatus.includes('menuju lokasi')||gpsStatus.includes('pengerjaan'))?'<div class="jos-gps-note" id="jos-gps-note-'+esc(o.id)+'">📍 GPS akan aktif saat perjalanan dimulai.</div>':'';
+ const service=getMitraOrderService(o),note=getMitraOrderNote(o),schedule=getMitraOrderSchedule(o);
+ const progress=joined>0?'<br><b>Mitra bergabung:</b> '+joined+'/'+quota:'';
+ return '<article class="order" data-order-gps="'+esc(o.id)+'">'+(o._sourceApp==='RUSH HOUR'?josRushHourTag():'')+'<div class="meta" style="font-size:12px;line-height:1.9;color:var(--ink)"><b>Kode:</b> '+esc(o.kode_order||'-')+'<br><b>Status:</b> '+esc(o.status||'-')+'<br>'+(role?'<b>Peran:</b> '+role+'<br>':'')+'<b>Nama:</b> '+esc(o.nama_pelanggan||'-')+'<br><b>Alamat:</b> '+esc(o.alamat||'-')+'<br><a class="jos-google-maps-order-link" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(o.alamat||'')+'&travelmode=driving" target="_blank" rel="noopener">📍 Lihat alamat di peta</a><br><b>Detail pekerjaan:</b> '+esc(service)+'<br><b>Rincian:</b> '+esc(note)+'<br><b>Waktu pengerjaan:</b> '+esc(schedule)+'<br><b>Jumlah mitra:</b> '+quota+' orang'+progress+'<br><b>Pendapatan yang diterima:</b> '+esc(fee)+'</div>'+teamNames+feePayment+rhPayment+evidence+gpsNote+buttons+'</article>';
 }
 async function loadAvailable(){
  const box=$('availableList');box.innerHTML='<div class="sub jos-loading-state" role="status">Memuat pesanan...</div>';

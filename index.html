@@ -461,16 +461,17 @@ function getMitraOrderService(o){
  return d||'-';
 }
 function getMitraOrderNote(o){
+ const d=String(o.deskripsi||o.detail_pesanan||o.detail||o.deskripsi_pesanan||'').trim();
+ const noteMatch=d.match(/(?:^|[|•]\s*)catatan(?: pelanggan)?\s*:\s*([\s\S]*?)(?=\s*[|•]\s*(?:foto(?:\/video)?(?: area kerja)?|lampiran|attachment)\s*:|$)/i);
+ if(noteMatch&&noteMatch[1].trim())return noteMatch[1].trim().replace(/\s*[|•]\s*$/,'');
  const direct=o.rincian_pekerjaan||o.catatan_pelanggan||o.catatan||o.note||o.notes||o.instruksi_pelanggan||o.instruksi||o.keterangan||'';
- const raw=String(direct||o.deskripsi||o.detail_pesanan||o.detail||o.deskripsi_pesanan||'').trim();
- if(!raw)return '-';
- let note=raw;
- const markers=/(?:\s*[|•]\s*)(?:rincian\s*:\s*Rp|harga pelanggan\s*:|potongan\s*JOS|fee bersih\s*mitra\s*:|total pelanggan\s*:|foto\/video(?:\s+area kerja)?\s*:|https?:\/\/)/i;
- const cut=note.search(markers);
- if(cut>=0)note=note.slice(0,cut);
- note=note.replace(/^\s*(?:rincian|catatan(?: pelanggan)?|note|instruksi(?: pelanggan)?)\s*:\s*/i,'').trim();
- note=note.replace(/\s*[|•]\s*$/,'').trim();
- return note||'-';
+ if(String(direct).trim()){
+  let value=String(direct).trim();
+  value=value.replace(/^\s*(?:catatan(?: pelanggan)?|rincian|note|instruksi(?: pelanggan)?)\s*:\s*/i,'');
+  value=value.split(/\s*[|•]\s*(?:harga pelanggan|potongan\s*JOS|fee bersih\s*mitra|total pelanggan|foto(?:\/video)?(?: area kerja)?)\s*:/i)[0].trim();
+  return value||'-';
+ }
+ return '-';
 }
 function getMitraCustomerPhotoUrl(o){
  const candidates=[o.foto_pelanggan_url,o.foto_url,o.photo_url,o.attachment_url,o.file_url,o.bukti_foto_url];

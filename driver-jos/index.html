@@ -255,7 +255,7 @@ async function loadApp(user){
    db.from("driver_vehicles").select("vehicle_type,license_plate,verification_status,is_active").eq("driver_id",user.id).limit(5)
   ]);
   if(pe) throw pe;if(ve) throw ve;
-  if(!profile){$("profileDetails").textContent="Profil belum ditemukan. Silakan hubungi admin staging.";return}
+  if(!profile){$("profileDetails").textContent="Profil belum ditemukan. Silakan hubungi Admin JOS.";return}
    await loadDriverDocuments(user.id);
   const names={pickup:"Pickup",blind_van:"Blind Van",engkel:"Engkel",truk:"Truk"};
   const status=profile.account_status||"pending";
@@ -418,7 +418,7 @@ $("registerForm").addEventListener("submit",async e=>{
  e.preventDefault();clearMessage();const btn=$("registerButton");setBusy(btn,true,"Daftar sebagai Driver");
  const full_name=$("regName").value.trim(),phone=$("regPhone").value.trim(),email=$("regEmail").value.trim(),password=$("regPassword").value,vehicle_type=$("regVehicle").value,license_plate=$("regPlate").value.trim().toUpperCase();
  try{
-  const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:"https://jasaorangsuruhanjos-cmyk.github.io/MITRA-STAGING/driver-jos/",data:{driver_registration:true,full_name,phone,vehicle_type,license_plate}}});
+  const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:"https://mitra.jasaorangsuruhan.my.id/driver-jos/",data:{driver_registration:true,full_name,phone,vehicle_type,license_plate}}});
   if(error)throw error;
   if(data.session){await completeRegistration(data.user);message("Pendaftaran berhasil dikirim. Status akun dan kendaraan menunggu persetujuan admin.","success");await loadApp(data.user)}
   else{message("Pendaftaran akun berhasil. Silakan cek email untuk verifikasi, lalu masuk kembali. Data pendaftaran tersimpan pada akun Anda.","success");showAuth("login")}
@@ -431,7 +431,7 @@ $("resendConfirmButton").addEventListener("click",async()=>{
  if(!email){message("Masukkan email Driver pada kolom Email terlebih dahulu.","error");$("loginEmail").focus();return}
  const btn=$("resendConfirmButton");btn.disabled=true;btn.textContent="Mengirim...";
  try{
-  const {error}=await db.auth.resend({type:"signup",email,options:{emailRedirectTo:"https://jasaorangsuruhanjos-cmyk.github.io/MITRA-STAGING/driver-jos/"}});
+  const {error}=await db.auth.resend({type:"signup",email,options:{emailRedirectTo:"https://mitra.jasaorangsuruhan.my.id/driver-jos/"}});
   if(error)throw error;
   message("Permintaan email verifikasi sudah dikirim. Periksa Kotak Masuk, Spam, dan Promosi.","success");
  }catch(err){message(err.message||"Email verifikasi belum dapat dikirim. Coba lagi nanti.","error")}

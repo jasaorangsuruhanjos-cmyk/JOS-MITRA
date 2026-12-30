@@ -462,10 +462,25 @@ function getMitraOrderService(o){
 }
 function getMitraOrderNote(o){
  const direct=o.rincian_pekerjaan||o.catatan_pelanggan||o.catatan||o.note||o.notes||o.instruksi_pelanggan||o.instruksi||o.keterangan||'';
- if(String(direct).trim())return String(direct).trim();
+ const raw=String(direct||o.deskripsi||o.detail_pesanan||o.detail||o.deskripsi_pesanan||'').trim();
+ if(!raw)return '-';
+ let note=raw;
+ const markers=/(?:\s*[|•]\s*)(?:rincian\s*:\s*Rp|harga pelanggan\s*:|potongan\s*JOS|fee bersih\s*mitra\s*:|total pelanggan\s*:|foto\/video(?:\s+area kerja)?\s*:|https?:\/\/)/i;
+ const cut=note.search(markers);
+ if(cut>=0)note=note.slice(0,cut);
+ note=note.replace(/^\s*(?:rincian|catatan(?: pelanggan)?|note|instruksi(?: pelanggan)?)\s*:\s*/i,'').trim();
+ note=note.replace(/\s*[|•]\s*$/,'').trim();
+ return note||'-';
+}
+function getMitraCustomerPhotoUrl(o){
+ const candidates=[o.foto_pelanggan_url,o.foto_url,o.photo_url,o.attachment_url,o.file_url,o.bukti_foto_url];
  const d=String(o.deskripsi||o.detail_pesanan||o.detail||o.deskripsi_pesanan||'');
- const m=d.match(/(?:^|[|•]\s*)(?:rincian|catatan(?: pelanggan)?|note|instruksi(?: pelanggan)?)\s*:\s*([\s\S]*?)(?=\s*[|•]\s*(?:tanggal|jam|waktu|jumlah mitra|fee|pendapatan|admin)\s*:|$)/i);
- return m?.[1]?.trim()||'-';
+ const matches=d.match(/https?:\/\/[^\s<>"']+/gi)||[];
+ for(const value of [...candidates,...matches]){
+  const url=String(value||'').trim().replace(/[),.;]+$/,'');
+  if(/^https?:\/\/\S+$/i.test(url)&&(/\.(?:jpe?g|png|webp|gif)(?:\?|$)/i.test(url)||/\/storage\/v1\/object\/public\//i.test(url)))return url;
+ }
+ return '';
 }
 function getMitraOrderSchedule(o){
  const d=String(o.deskripsi||o.detail_pesanan||o.detail||o.deskripsi_pesanan||'');
@@ -491,8 +506,10 @@ function orderCard(o,buttons=''){
  const gpsStatus=String(o.status||'').toLowerCase();
  const gpsNote=(gpsStatus.includes('perjalanan')||gpsStatus.includes('menuju lokasi')||gpsStatus.includes('pengerjaan'))?'<div class="jos-gps-note" id="jos-gps-note-'+esc(o.id)+'">📍 GPS akan aktif saat perjalanan dimulai.</div>':'';
  const service=getMitraOrderService(o),note=getMitraOrderNote(o),schedule=getMitraOrderSchedule(o);
+ const customerPhotoUrl=getMitraCustomerPhotoUrl(o);
+ const customerPhotoLink=customerPhotoUrl?'<br><b>Foto pelanggan:</b> <a href="'+esc(customerPhotoUrl)+'" target="_blank" rel="noopener noreferrer">🔗 Buka foto pelanggan</a>':'';
  const progress=joined>0?'<br><b>Mitra bergabung:</b> '+joined+'/'+quota:'';
- return '<article class="order" data-order-gps="'+esc(o.id)+'">'+(o._sourceApp==='RUSH HOUR'?josRushHourTag():'')+'<div class="meta" style="font-size:12px;line-height:1.9;color:var(--ink)"><b>Kode:</b> '+esc(o.kode_order||'-')+'<br><b>Status:</b> '+esc(o.status||'-')+'<br>'+(role?'<b>Peran:</b> '+role+'<br>':'')+'<b>Nama:</b> '+esc(o.nama_pelanggan||'-')+'<br><b>Alamat:</b> '+esc(o.alamat||'-')+'<br><a class="jos-google-maps-order-link" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(o.alamat||'')+'&travelmode=driving" target="_blank" rel="noopener">📍 Lihat alamat di peta</a><br><b>Detail pekerjaan:</b> '+esc(service)+'<br><b>Rincian:</b> '+esc(note)+'<br><b>Waktu pengerjaan:</b> '+esc(schedule)+'<br><b>Jumlah mitra:</b> '+quota+' orang'+progress+'<br><b>Pendapatan yang diterima:</b> '+esc(fee)+'</div>'+teamNames+feePayment+rhPayment+evidence+gpsNote+buttons+'</article>';
+ return '<article class="order" data-order-gps="'+esc(o.id)+'">'+(o._sourceApp==='RUSH HOUR'?josRushHourTag():'')+'<div class="meta" style="font-size:12px;line-height:1.9;color:var(--ink)"><b>Kode:</b> '+esc(o.kode_order||'-')+'<br><b>Status:</b> '+esc(o.status||'-')+'<br>'+(role?'<b>Peran:</b> '+role+'<br>':'')+'<b>Nama:</b> '+esc(o.nama_pelanggan||'-')+'<br><b>Alamat:</b> '+esc(o.alamat||'-')+'<br><a class="jos-google-maps-order-link" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(o.alamat||'')+'&travelmode=driving" target="_blank" rel="noopener">📍 Lihat alamat di peta</a><br><b>Detail pekerjaan:</b> '+esc(service)+'<br><b>Rincian:</b> '+esc(note)+customerPhotoLink+'<br><b>Waktu pengerjaan:</b> '+esc(schedule)+'<br><b>Jumlah mitra:</b> '+quota+' orang'+progress+'<br><b>Pendapatan yang diterima:</b> '+esc(fee)+'</div>'+teamNames+feePayment+rhPayment+evidence+gpsNote+buttons+'</article>';
 }
 async function loadAvailable(){
  const box=$('availableList');box.innerHTML='<div class="sub jos-loading-state" role="status">Memuat pesanan...</div>';

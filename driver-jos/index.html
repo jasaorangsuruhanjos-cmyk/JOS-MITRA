@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#16834b"><meta name="application-name" content="JOS Driver">
+<link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="https://mitra.jasaorangsuruhan.my.id/jos-mitra-192.png">
+<title>JOS Driver</title>
+<style>
+:root{--green:#16834b;--green2:#20a45f;--dark:#0b5d35;--pale:#e8f7ee;--ink:#183b2b;--muted:#718579;--line:#dceee3;--bg:#f4faf6;--red:#c43c42;--shadow:0 10px 28px rgba(16,105,57,.09)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}body{padding-bottom:84px}.top{background:linear-gradient(135deg,#0b5d35,#16834b 58%,#20a45f);color:#fff;padding:20px 18px 25px;border-radius:0 0 24px 24px}.topline{display:flex;align-items:center;justify-content:space-between}.brand{font-weight:900;font-size:20px}.pill{font-size:10px;padding:6px 10px;border-radius:20px;background:#ffffff24;border:1px solid #ffffff4c}.wrap{max-width:760px;margin:0 auto;padding:12px 14px}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}h1{font-size:23px;margin:17px 0 4px}.top p{font-size:12px;margin:0;opacity:.9}.title{font-size:17px;font-weight:850;margin:2px 0 12px}.sub{font-size:12px;color:var(--muted);line-height:1.55}.hidden{display:none!important}.notice{padding:11px 12px;border-radius:12px;background:#fff8e8;color:#805800;font-size:11px;line-height:1.55;border:1px solid #f1dfb4}.approval-toast{position:fixed;z-index:50;top:calc(14px + env(safe-area-inset-top));left:16px;right:16px;max-width:560px;margin:0 auto;padding:16px 18px;border-radius:15px;background:#e5f7eb;color:#126638;border:1px solid #bce8ca;box-shadow:0 10px 30px #12352a24;font-size:14px;font-weight:800;line-height:1.5;text-align:center;opacity:0;transform:translateY(-12px);transition:opacity .25s ease,transform .25s ease;pointer-events:none}.approval-toast.show{opacity:1;transform:translateY(0)}.driver-profile-layout{display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:start}.driver-profile-info{min-width:0;line-height:1.75;overflow-wrap:anywhere}.driver-profile-side{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-width:0}.driver-avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid var(--line);background:#f0f9f3}.driver-avatar-fallback{display:flex;align-items:center;justify-content:center;font-size:36px;color:var(--green)}.driver-profile-meta{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}.driver-rating{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;width:100%}.driver-stars{font-size:18px;letter-spacing:1px;color:#e2a52d;white-space:nowrap}.driver-rating strong{font-size:14px}.driver-rating small{font-size:11px;color:var(--muted);line-height:1.2}@media(max-width:380px){.driver-profile-layout{grid-template-columns:96px minmax(0,1fr);gap:10px}.driver-avatar{width:76px;height:76px}}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f0f9f3;border-radius:13px;padding:13px}.stat small{font-size:10px;color:var(--muted)}.stat strong{display:block;font-size:19px;margin-top:5px}.btn{border:0;border-radius:11px;background:var(--green);color:#fff;font-weight:800;padding:12px 14px;font-size:13px;width:100%;cursor:pointer}.btn.secondary{background:#e8f7ee;color:var(--dark)}.btn:disabled{opacity:.48}.field{margin:11px 0}.field label{display:block;font-size:12px;font-weight:750;margin-bottom:6px}.field input,.field select{width:100%;border:1px solid #d7e3ef;border-radius:10px;padding:12px;font:inherit;font-size:13px;background:#fff;color:var(--ink)}.field input:focus,.field select:focus{outline:2px solid #b8e4c8;border-color:var(--green)}.tabs{position:fixed;z-index:20;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 5px max(8px,env(safe-area-inset-bottom));box-shadow:0 -6px 22px #153b5b12}.tab{border:0;background:none;color:#819087;font-size:10px;font-weight:750;padding:5px 2px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px}.tab .ico{font-size:20px;line-height:1}.tab.active{color:var(--green)}.empty{text-align:center;padding:22px 14px;background:#f4fbf6;border:1px dashed #b9dec7;border-radius:15px}.empty b{display:block;margin:7px 0 4px}.empty p{font-size:12px;color:var(--muted);margin:0;line-height:1.55}.status{display:inline-block;padding:6px 10px;border-radius:20px;background:#fff3d6;color:#805800;font-size:11px;font-weight:800}.status.ok{background:#e5f7eb;color:#126638}.auth-switch{text-align:center;font-size:12px;color:var(--muted);margin-top:13px}.link{border:0;background:none;color:var(--green);font-weight:800;padding:4px;cursor:pointer}.message{font-size:12px;line-height:1.5;margin:10px 0;padding:10px 12px;border-radius:10px;display:none}.message.show{display:block}.message.error{background:#fff0f0;color:#a22}.message.success{background:#eaf8ee;color:#126638}.row-between{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted)}.doc-list{display:grid;gap:10px}.doc-item{border:1px solid var(--line);border-radius:13px;padding:11px;background:#fbfefc}.doc-item label{display:block;font-size:12px;font-weight:800;margin-bottom:6px}.doc-item input{width:100%;font-size:12px}.doc-state{font-size:11px;color:var(--muted);margin-top:6px}.doc-preview{width:54px;height:54px;object-fit:cover;border-radius:9px;margin-top:7px;border:1px solid var(--line)}@media(min-width:761px){.wrap{max-width:760px}}
+/* Semua halaman Driver memenuhi area layar seperti Portal Mitra. */
+body:not(.jos-driver-auth){padding-bottom:86px}
+body:not(.jos-driver-auth)>.wrap{width:100%;max-width:760px;margin:0 auto;padding:0 14px}
+#appPanel{width:100%}
+#appPanel .page{width:100%;min-height:calc(100dvh - 86px);display:flex;flex-direction:column}
+#appPanel .page.hidden{display:none!important}
+#appPanel .page>.panel{width:100%;flex:1;display:flex;flex-direction:column;min-height:calc(100dvh - 105px);padding:17px;margin:8px 0 0}
+#appPanel .page>.panel>.row-between{flex-shrink:0}
+#appPanel .page>.panel>div[id$="List"]{width:100%}
+.driver-reload{width:100%;margin-top:auto;min-height:46px;flex-shrink:0}
+#availableOrderList .empty{padding:26px 16px}
+#availableOrderList .empty .emoji{font-size:30px}
+#driverPushMsg{display:block;margin:9px 0 0}
+#account.page{display:block;min-height:calc(100dvh - 86px)}
+#account.page>.panel{min-height:0}
+#account.page>.panel:last-child{margin-bottom:13px}
+@media(max-width:380px){#appPanel .page>.panel{padding:15px;margin:11px 0}}
+/* Hanya sembunyikan tautan pindah ke Mitra dan kirim ulang verifikasi saat form pendaftaran aktif. Tampilan login tetap utuh. */
+#authPanel:has(#registerForm:not(.hidden)) > div > a.link[href="../index.html"],
+#authPanel:has(#registerForm:not(.hidden)) #resendConfirmButton{display:none!important}
+</style>
+<style id="jos-driver-login-match-mitra">
+body.jos-driver-auth{min-height:100vh;min-height:100dvh;padding:0!important;display:flex;align-items:center;justify-content:center}
+body.jos-driver-auth>.top{display:none!important}
+body.jos-driver-auth>.wrap{width:100%;max-width:490px;margin:0 auto!important;padding:18px 15px;display:flex;align-items:center;justify-content:center}
+body.jos-driver-auth #authPanel{width:100%;margin:0;padding:20px;border-radius:22px;box-shadow:0 10px 28px rgba(16,105,57,.09)}
+body.jos-driver-auth #authPanel .title{font-size:22px;line-height:1.3;margin:0;font-weight:850}
+body.jos-driver-auth #authPanel .sub{font-size:13px;line-height:1.6;margin:14px 0 18px}
+body.jos-driver-auth #authPanel .field{margin:12px 0}
+body.jos-driver-auth #authPanel .field label{font-size:13px;margin-bottom:7px}
+body.jos-driver-auth #authPanel .field input,body.jos-driver-auth #authPanel .field select{padding:14px;font-size:15px;border-radius:13px}
+body.jos-driver-auth #authPanel .btn{padding:15px 14px;font-size:14px;border-radius:12px;margin-top:4px}
+body.jos-driver-auth #authPanel .auth-switch{font-size:13px;margin-top:18px}
+body.jos-driver-auth #authPanel .link{font-size:13px;text-decoration:none;padding:0}
+body.jos-driver-auth #authPanel .message:empty{display:none}
+body.jos-driver-auth #authPanel .auth-switch{justify-content:space-between;text-align:left}
+@media(max-width:380px){body.jos-driver-auth #authPanel{padding:18px}body.jos-driver-auth #authPanel .title{font-size:21px}}
+</style><style id="jos-driver-remove-dashboard-header">
+body:not(.jos-driver-auth)>.top{display:none!important}
+body:not(.jos-driver-auth)>.wrap{padding-top:12px;margin-top:0}
+</style><style id="driver-history-style">
+#history.page{display:flex;flex-direction:column;min-height:calc(100dvh - 86px)}
+#history.page>.driver-history-panel{flex:1;display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - 105px);padding:17px;margin:8px 0 0}
+.driver-history-heading{text-align:center;padding:3px 0 5px}
+.driver-history-heading>div{color:#ef5a24;font-size:18px;font-weight:900;margin-bottom:4px}
+.driver-history-heading h2{font-size:17px;line-height:1.35;margin:0;color:#20252b}
+.driver-history-months{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;border-bottom:3px solid #ef5a24;scrollbar-width:none}
+.driver-history-months::-webkit-scrollbar,.driver-history-dates::-webkit-scrollbar{display:none}
+.driver-history-months button{flex:0 0 auto;border:1px solid #e1e3e6;border-radius:28px;background:#f5f6f8;color:#30343a;padding:12px 17px;font:inherit;font-size:12px;font-weight:850}
+.driver-history-months button.active{background:#ef5424;border-color:#ef5424;color:#fff}
+.driver-history-dates{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.driver-history-dates button{flex:0 0 57px;min-width:57px;border:1px solid #e1e3e6;border-radius:11px;background:#fff;padding:8px 4px;display:flex;flex-direction:column;align-items:center;box-shadow:0 1px 2px #00000008}
+.driver-history-dates button small,.driver-history-dates button span{font-size:10px;color:#777}
+.driver-history-dates button b{font-size:18px;color:#20252b;margin:3px 0}
+.driver-history-dates button.active{background:#ef5424;border-color:#ef5424;box-shadow:0 4px 10px #ef542433}
+.driver-history-dates button.active small,.driver-history-dates button.active span,.driver-history-dates button.active b{color:#fff}
+.driver-history-summary{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);gap:11px;align-items:center;background:linear-gradient(135deg,#fff0e6,#fff8f3);border:1px solid #ffddca;border-radius:17px;padding:15px 12px;margin:5px 0 8px}
+.driver-history-summary>div{min-width:0}
+.driver-history-summary small{display:block;font-size:12px;line-height:1.35;font-weight:800;color:#292929;min-height:33px}
+.driver-history-summary strong{display:block;font-size:clamp(19px,5.2vw,26px);line-height:1.25;color:#171717;margin:8px 0 5px;overflow-wrap:anywhere}
+.driver-history-summary span{display:block;font-size:11px;line-height:1.4;color:#727272}
+.driver-history-summary i{width:1px;height:76px;background:#e5c9b9}
+.driver-history-summary small span{display:inline;color:#ef5a24;font-size:15px;margin-right:4px}
+.driver-history-transactions{flex:1;min-height:230px;border:1px solid #e7e7eb;border-radius:15px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.driver-history-transactions header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 11px;background:#faf9fb;border-bottom:1px solid #ececf0}
+.driver-history-transactions h3{font-size:13px;margin:0;color:#222}
+.driver-history-transactions header span{font-size:10px;color:#ef5424;font-weight:800;white-space:nowrap}
+.driver-history-list{padding:5px 10px;flex:1}
+.driver-history-list .order{margin:8px 0;padding:11px;border:1px solid #ededed;border-radius:11px;box-shadow:none}
+.driver-history-list .empty{margin:28px 0;padding:26px 14px}
+@media(max-width:360px){.driver-history-summary{gap:8px;padding:13px 9px}.driver-history-summary small{font-size:11px}.driver-history-summary strong{font-size:19px}.driver-history-transactions h3{font-size:12px}}
+</style>
+<style id="driver-work-emphasis">
+.driver-work-stat{border:2px solid #15803d!important;background:linear-gradient(145deg,#e2f8e9,#f3fff6)!important;box-shadow:0 5px 16px rgba(21,128,61,.13)}
+#driverWorkToggle{display:block;width:100%;margin-top:14px!important;padding:13px 10px!important;border:0!important;border-radius:12px!important;background:linear-gradient(135deg,#087b42,#16a05b)!important;color:#fff!important;font-size:13px!important;font-weight:900!important;line-height:1.3;box-shadow:0 4px 0 #075d32,0 7px 15px rgba(10,110,57,.22);white-space:normal}
+#driverWorkToggle:active{transform:translateY(2px);box-shadow:0 2px 0 #075d32}
+#driverWorkToggle:disabled{opacity:.55;box-shadow:none}
+.driver-work-message{font-size:12px!important;line-height:1.45!important;margin-top:11px!important;color:#245b3d!important}
+</style>
+
+<style id="driver-apk-permission-ui">
+/* Pengaturan notifikasi hanya tersedia di APK; website tidak menampilkan kontrol izin HP. */
+html.driver-web #driverNotificationSettings{display:none!important}
+</style>
+</head>
+<body class="jos-driver-auth">
+<header class="top"><div class="topline"><div class="brand">JOS <span style="font-weight:500">• Driver</span></div><a class="pill" href="../index.html" style="color:#fff;text-decoration:none;font-weight:800">👷 Beralih ke Dashboard Mitra</a></div><h1 id="welcomeTitle">Selamat datang, Driver JOS</h1><p>Bersama JOS, semua pasti beres!</p></header>
+<div id="driverApprovalToast" class="approval-toast" role="status" aria-live="polite">Selamat! Dokumen yang kamu upload telah lulus verifikasi.</div>
+<main class="wrap">
+<section id="authPanel" class="panel">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><div class="title" id="authTitle">Masuk Driver</div><a class="link" href="../index.html">Beralih ke Login Mitra →</a></div>
+ <p class="sub" id="authIntro">Masuk untuk mengakses akun Driver JOS.</p>
+ <div id="authMessage" class="message"></div>
+ <form id="loginForm">
+  <div class="field"><label>Email</label><input id="loginEmail" type="email" autocomplete="email" placeholder="Email aktif" required></div>
+  <div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password" required minlength="6"></div>
+  <button class="btn" type="submit" id="loginButton">Masuk</button>
+ </form>
+ <button class="link" type="button" id="resendConfirmButton" style="display:block;margin-top:14px">Kirim ulang email verifikasi</button>
+ <form id="registerForm" class="hidden">
+  <div class="field"><label>Nama lengkap</label><input id="regName" autocomplete="name" placeholder="Nama sesuai identitas" required maxlength="100"></div>
+  <div class="field"><label>Nomor WhatsApp</label><input id="regPhone" type="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" required maxlength="20"></div>
+  <div class="field"><label>Email</label><input id="regEmail" type="email" autocomplete="email" placeholder="Email aktif" required></div>
+  <div class="field"><label>Password (minimal 6 karakter)</label><input id="regPassword" type="password" autocomplete="new-password" required minlength="6"></div>
+  <div class="field"><label>Jenis kendaraan</label><select id="regVehicle" required><option value="">Pilih kendaraan</option><option value="pickup">Pickup</option><option value="blind_van">Blind Van</option><option value="engkel">Engkel</option><option value="truk">Truk</option></select></div>
+  <div class="field"><label>Nomor polisi</label><input id="regPlate" placeholder="Contoh: B 1234 XYZ" required maxlength="20"></div>
+  <button class="btn" type="submit" id="registerButton">Daftar sebagai Driver</button>
+ </form>
+ <div class="auth-switch" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><span id="switchText">Belum punya akun?</span> <button class="link" id="switchAuth" type="button">Daftar Driver</button></span><a class="link" href="../index.html">Daftar sebagai Mitra</a></div>
+</section>
+<section id="appPanel" class="hidden">
+ <section id="availableOrders" class="page">
+  <div class="panel driver-page-panel">
+   <div class="title">Daftar Pesanan</div>
+   <p class="sub">Pilih order yang tersedia dan belum diambil Driver lain. Pastikan Anda mampu menjalankan layanan dan menjangkau lokasinya.</p>
+   <div id="availableOrderList"><div class="empty"><div class="emoji">📥</div><b>Memuat pesanan...</b></div></div>
+   <button class="btn secondary driver-reload" type="button" onclick="loadDriverOrders()">↻ Muat ulang</button>
+  </div>
+ </section>
+ <section id="history" class="page hidden"><div class="panel driver-page-panel driver-history-panel">
+ <div class="driver-history-heading"><div>Hari</div><h2 id="driverHistoryDayTitle">Memuat tanggal...</h2></div>
+ <div id="driverHistoryMonths" class="driver-history-months" aria-label="Pilih bulan riwayat"></div>
+ <div id="driverHistoryDates" class="driver-history-dates" aria-label="Pilih tanggal riwayat"></div>
+ <div class="driver-history-summary">
+  <div><small>Total Pendapatan Hari Ini</small><strong id="driverHistoryDayIncome">Rp0</strong><span><b id="driverHistoryDayCount">0</b> Pesanan Selesai</span></div>
+  <i></i>
+  <div><small><span>▣</span> Total Pendapatan Bulan Ini</small><strong id="driverHistoryMonthIncome">Rp0</strong><span id="driverHistoryMonthPeriod">Periode: -</span></div>
+ </div>
+ <section class="driver-history-transactions"><header><h3 id="driverHistoryTransactionTitle">Riwayat Transaksi</h3><span id="driverHistoryTransactionCount">0 transaksi</span></header><div id="driverHistoryList" class="driver-history-list"><div class="empty">Memuat riwayat...</div></div></section>
+ <button class="btn secondary driver-reload" type="button" onclick="loadDriverOrders()">↻ Muat ulang</button>
+ </div></section>
+ <section id="currentOrders" class="page hidden"><div class="panel driver-page-panel"><div class="row-between"><div class="title">Pesanan Saya</div></div><div id="currentOrderList"><div class="empty">Memuat pesanan aktif...</div></div><button class="btn secondary driver-reload" type="button" onclick="loadDriverOrders()">↻ Muat ulang</button></div></section>
+ <section id="inbox" class="page hidden"><div class="panel driver-page-panel"><div class="row-between"><div class="title">Kotak Masuk</div></div><div id="driverInboxList"><div class="empty">Memuat notifikasi...</div></div><button class="btn secondary driver-reload" type="button" onclick="loadDriverNotifications()">↻ Muat ulang</button></div></section>
+ <section id="account" class="page hidden">
+  <div class="panel">
+   <div class="title">Profil Driver</div>
+   <div class="driver-profile-layout">
+    <div class="driver-profile-side">
+     <img id="driverProfilePhoto" class="driver-avatar" alt="Foto profil Driver" src="" style="display:none">
+     <div id="driverAvatarFallback" class="driver-avatar driver-avatar-fallback">👤</div>
+     <div class="driver-rating" aria-label="Rating Driver"><div class="driver-stars">☆☆☆☆☆</div><strong id="driverRatingValue">—</strong><small id="driverRatingCount">Belum ada ulasan</small></div>
+    </div>
+    <div class="driver-profile-meta">
+     <div id="profileDetails" class="sub driver-profile-info">Memuat profil…</div>
+
+    </div>
+   </div>
+  </div>
+
+  <div class="panel"><div class="title">Data kendaraan</div><div id="vehicleSummary" class="sub">Memuat data kendaraan…</div></div>
+  <div class="panel" id="driverPayoutPanel">
+   <div class="title">💳 Rekening Pencairan Driver</div>
+   <p class="sub">Isi rekening bank atau e-wallet yang digunakan Admin JOS untuk pencairan pendapatan Driver.</p>
+   <div class="field"><label for="driverPayoutMethod">Metode pencairan</label>
+    <select id="driverPayoutMethod"><option value="">Pilih metode pencairan</option><option value="Bank">Transfer Bank</option><option value="DANA">DANA</option><option value="OVO">OVO</option><option value="GoPay">GoPay</option><option value="ShopeePay">ShopeePay</option><option value="LinkAja">LinkAja</option></select>
+   </div>
+   <div class="field"><label for="driverPayoutName">Nama pemilik rekening / e-wallet</label><input id="driverPayoutName" type="text" autocomplete="name" placeholder="Sesuai nama pemilik rekening"></div>
+   <div class="field" id="driverPayoutBankField"><label for="driverPayoutBank">Nama bank (khusus transfer bank)</label><input id="driverPayoutBank" type="text" placeholder="Contoh: BCA, BRI, BNI, Mandiri"></div>
+   <div class="field"><label for="driverPayoutNumber">Nomor rekening / nomor e-wallet</label><input id="driverPayoutNumber" type="text" inputmode="numeric" autocomplete="off" placeholder="Masukkan nomor tujuan pencairan"></div>
+   <button class="btn" id="driverSavePayout" type="button">💾 Simpan rekening pencairan</button>
+   <div id="driverPayoutMsg" class="message" aria-live="polite"></div>
+   <div class="notice" style="margin-top:10px">Pastikan nama dan nomor tujuan pencairan sudah benar. Untuk perubahan rekening setelah tersimpan, hubungi Admin JOS.</div>
+  </div>
+  <div class="panel" id="driverNotificationSettings">
+   <div class="title">Notifikasi HP</div>
+   <p class="sub">Aktifkan izin notifikasi agar pemberitahuan Driver dapat muncul di perangkat.</p>
+   <button class="btn" id="driverEnablePush" type="button">🔔 Aktifkan notifikasi di HP</button>
+   <div id="driverPushMsg" class="message" aria-live="polite"></div>
+  </div>
+  <div class="panel"><div class="row-between"><div class="title">Kelengkapan Dokumen</div><span id="docCount" class="status">0/7</span></div><p class="sub">Unggah foto yang jelas. Semua dokumen disimpan secara privat dan hanya dapat diakses oleh akun Driver pemiliknya.</p><div class="doc-list" id="documentList"><div class="doc-item"><label for="doc-profile_photo">Foto profil</label><input id="doc-profile_photo" type="file" accept="image/jpeg,image/png,image/webp" capture="user"><div class="doc-state" id="state-profile_photo">Belum diunggah</div></div><div class="doc-item"><label for="doc-ktp">Foto KTP</label><input id="doc-ktp" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"><div class="doc-state" id="state-ktp">Belum diunggah</div></div><div class="doc-item"><label for="doc-sim">Foto SIM</label><input id="doc-sim" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"><div class="doc-state" id="state-sim">Belum diunggah</div></div><div class="doc-item"><label for="doc-stnk">Foto STNK</label><input id="doc-stnk" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"><div class="doc-state" id="state-stnk">Belum diunggah</div></div><div class="doc-item"><label for="doc-selfie_ktp">Selfie bersama KTP</label><input id="doc-selfie_ktp" type="file" accept="image/jpeg,image/png,image/webp" capture="user"><div class="doc-state" id="state-selfie_ktp">Belum diunggah</div></div><div class="doc-item"><label for="doc-vehicle_front">Foto kendaraan tampak depan</label><input id="doc-vehicle_front" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"><div class="doc-state" id="state-vehicle_front">Belum diunggah</div></div><div class="doc-item"><label for="doc-vehicle_side">Foto kendaraan tampak samping</label><input id="doc-vehicle_side" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"><div class="doc-state" id="state-vehicle_side">Belum diunggah</div></div></div><div id="documentMessage" class="message"></div><button class="btn" id="uploadDocumentsButton" type="button" style="margin-top:12px">Upload dokumen yang dipilih</button><p class="sub" style="margin-top:9px">Format JPG, PNG, atau WEBP. Maksimal 10 MB per foto. Kamu bisa mengunggah bertahap.</p></div>
+  <div class="panel" style="margin-top:18px"><button class="btn secondary" id="signOutButton" type="button">Keluar akun</button></div>
+ </section>
+</section>
+</main>
+<nav class="tabs hidden" id="bottomNav"><button class="tab active" data-page="availableOrders"><span class="ico">📥</span>Daftar Pesanan</button><button class="tab" data-page="history"><span class="ico">📊</span>Riwayat</button><button class="tab" data-page="currentOrders"><span class="ico">📦</span>Pesanan</button><button class="tab" data-page="inbox"><span class="ico">💬</span><span>Kotak Masuk <small id="driverUnreadBadge" style="display:none;background:#dc3545;color:white;border-radius:10px;padding:1px 5px;font-size:10px">0</small></span></button><button class="tab" data-page="account"><span class="ico">👤</span>Akun</button></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://aqhfkcdglfijdtsgyzmq.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_Ymh1RsVe9Ba9No27l58jGA_hpD04lSw";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+const driverIsNativeApk=!!(window.JOSAndroid);
+document.documentElement.classList.toggle("driver-native-apk",driverIsNativeApk);
+document.documentElement.classList.toggle("driver-web",!driverIsNativeApk);
+
+let authMode="login";
+let currentDriverUser=null;
+let driverDocumentMap={};
+const DRIVER_DOCS=[["profile_photo","Foto profil"],["ktp","KTP"],["sim","SIM"],["stnk","STNK"],["selfie_ktp","Selfie bersama KTP"],["vehicle_front","Foto kendaraan depan"],["vehicle_side","Foto kendaraan samping"]];
+function message(text,type="success"){const el=$("authMessage");el.textContent=text;el.className="message show "+type}
+function clearMessage(){const el=$("authMessage");el.textContent="";el.className="message"}
+function setBusy(button,busy,label){button.disabled=busy;button.textContent=busy?"Memproses…":label}
+function showAuth(mode){authMode=mode;clearMessage();const login=mode==="login";$("loginForm").classList.toggle("hidden",!login);$("registerForm").classList.toggle("hidden",login);$("authTitle").textContent=login?"Masuk Driver":"Pendaftaran Driver";$("authIntro").textContent=login?"Masuk untuk mengakses akun Driver JOS.":"Isi data dengan benar. Pendaftaran akan menunggu pemeriksaan admin."; $("switchText").textContent=login?"Belum punya akun?":"Sudah punya akun?";$("switchAuth").textContent=login?"Daftar Driver":"Masuk"}
+$("switchAuth").addEventListener("click",()=>showAuth(authMode==="login"?"register":"login"));
+if(new URLSearchParams(location.search).get("register")==="1")showAuth("register");
+async function completeRegistration(user){
+ const meta=user.user_metadata||{};
+ if(!meta.driver_registration) return;
+ const {data:currentProfile,error:checkProfileError}=await db.from("driver_profiles").select("user_id").eq("user_id",user.id).maybeSingle();
+ if(checkProfileError) throw checkProfileError;
+ if(!currentProfile){
+  const profile={user_id:user.id,full_name:meta.full_name,phone:meta.phone,service_area:"Jabodetabek"};
+  const {error:pe}=await db.from("driver_profiles").insert(profile);
+  if(pe) throw pe;
+ }
+ const {data:existing,error:ve}=await db.from("driver_vehicles").select("id").eq("driver_id",user.id).limit(1);
+ if(ve) throw ve;
+ if(!existing||existing.length===0){
+  const {error}=await db.from("driver_vehicles").insert({driver_id:user.id,vehicle_type:meta.vehicle_type,license_plate:meta.license_plate,verification_status:"pending",is_active:false});
+  if(error) throw error;
+ }
+}
+
+async function requestDriverApkPermissionsOnce(){
+ if(!window.JOSAndroid)return;
+ // Lokasi: periksa status terlebih dahulu agar dialog tidak muncul lagi setelah diizinkan.
+ try{
+  let locationState="prompt";
+  if(navigator.permissions?.query){
+   try{const p=await navigator.permissions.query({name:"geolocation"});locationState=p.state;}catch(_){}
+  }
+  if(locationState!=="granted"&&navigator.geolocation){
+   await new Promise(resolve=>{
+    navigator.geolocation.getCurrentPosition(()=>resolve(),()=>resolve(),{enableHighAccuracy:false,timeout:12000,maximumAge:60000});
+   });
+  }
+ }catch(error){console.warn("Izin lokasi Driver:",error)}
+ // Notifikasi Android: native dialog hanya diminta jika izin belum aktif.
+ try{
+  if(typeof window.JOSAndroid.areNotificationsEnabled==="function"&&
+     typeof window.JOSAndroid.requestNotifications==="function"&&
+     !window.JOSAndroid.areNotificationsEnabled()){
+   window.JOSAndroid.requestNotifications();
+  }
+ }catch(error){console.warn("Izin notifikasi Driver:",error)}
+}
+async function loadApp(user){
+ document.body.classList.remove("jos-driver-auth");
+ currentDriverUser=user;
+ $("authPanel").classList.add("hidden");$("appPanel").classList.remove("hidden");$("bottomNav").classList.remove("hidden");$("welcomeTitle").textContent="Halo, "+(user.user_metadata?.full_name||user.email||"Driver")+"!";
+ try{
+  await completeRegistration(user);
+  const [{data:profile,error:pe},{data:vehicles,error:ve}]=await Promise.all([
+   db.from("driver_profiles").select("full_name,phone,service_area,account_status,metode_pencairan,nama_pemilik_pencairan,bank_pencairan,nomor_pencairan").eq("user_id",user.id).maybeSingle(),
+   db.from("driver_vehicles").select("vehicle_type,license_plate,verification_status,is_active").eq("driver_id",user.id).limit(5)
+  ]);
+  if(pe) throw pe;if(ve) throw ve;
+  if(!profile){$("profileDetails").textContent="Profil belum ditemukan. Silakan hubungi admin staging.";return}
+   await loadDriverDocuments(user.id);
+  const names={pickup:"Pickup",blind_van:"Blind Van",engkel:"Engkel",truk:"Truk"};
+  const status=profile.account_status||"pending";
+  driverAccountStatus=status;
+  if(status==="approved"){
+   try{
+    const {data:showApprovalMessage,error:noticeError}=await db.from("driver_approval_notice_receipts").insert({driver_id:user.id}).select("driver_id").maybeSingle();
+    if(!noticeError&&showApprovalMessage){
+     const toast=$("driverApprovalToast");
+     if(toast){toast.classList.add("show");window.setTimeout(()=>toast.classList.remove("show"),5000)}
+    }
+   }catch(noticeErr){console.warn("Pesan verifikasi satu kali:",noticeErr)}
+  }
+  const vehicle=vehicles?.[0];
+  $("vehicleSummary").textContent=vehicle?names[vehicle.vehicle_type]+" • "+vehicle.license_plate+" • "+(vehicle.verification_status==="approved"?"Kendaraan disetujui":"Menunggu verifikasi kendaraan"):"Belum ada data kendaraan";
+  $("driverPayoutMethod").value=profile.metode_pencairan||"";
+  $("driverPayoutName").value=profile.nama_pemilik_pencairan||"";
+  $("driverPayoutBank").value=profile.bank_pencairan||"";
+  $("driverPayoutNumber").value=profile.nomor_pencairan||"";
+  const payoutSaved=!!(profile.metode_pencairan&&profile.nama_pemilik_pencairan&&profile.nomor_pencairan);
+  ["driverPayoutMethod","driverPayoutName","driverPayoutBank","driverPayoutNumber"].forEach(id=>$(id).disabled=payoutSaved);
+  $("driverSavePayout").classList.toggle("hidden",payoutSaved);
+  $("driverPayoutMsg").textContent=payoutSaved?"✓ Rekening pencairan tersimpan. Untuk perubahan rekening, hubungi Admin JOS.":"";
+  $("driverPayoutMsg").className=payoutSaved?"message show success":"message";
+  $("driverPayoutBankField").style.display=$("driverPayoutMethod").value==="Bank"?"":"none";
+  $("profileDetails").innerHTML="<b>"+escapeHtml(profile.full_name)+"</b><br>WhatsApp: "+escapeHtml(profile.phone)+"<br>Area: "+escapeHtml(profile.service_area)+"<br>Status kerja: "+(status==="approved"?"Aktif":"Menunggu persetujuan") +"<br>Kendaraan: "+(vehicle?escapeHtml(names[vehicle.vehicle_type]||vehicle.vehicle_type)+"<br>Nomor polisi: "+escapeHtml(vehicle.license_plate):"Belum terdaftar");
+  const profilePhoto=driverDocumentMap.profile_photo;
+  if(profilePhoto?.storage_path){
+   const {data:photoUrl}=await db.storage.from("driver-private-documents").createSignedUrl(profilePhoto.storage_path,300);
+   if(photoUrl?.signedUrl){$("driverProfilePhoto").src=photoUrl.signedUrl;$("driverProfilePhoto").style.display="block";$("driverAvatarFallback").style.display="none"}
+  }else{$("driverProfilePhoto").style.display="none";$("driverAvatarFallback").style.display="flex"}
+
+  await Promise.all([loadDriverOrders(),loadDriverNotifications()]);
+  if(window.JOSAndroid)requestDriverApkPermissionsOnce();
+ }catch(e){console.error(e);$("profileDetails").textContent="Data belum dapat dimuat: "+(e.message||"Kesalahan koneksi")}
+}
+
+let driverOrdersCache={available:[],current:[],history:[]};
+let driverNotificationsCache=[];
+let driverAccountStatus='pending';
+function moneyRp(value){return 'Rp'+Number(value||0).toLocaleString('id-ID')}
+function orderStatusText(status){return ({available:'Tersedia',accepted:'Diterima',on_the_way:'Menuju Lokasi',in_progress:'Sedang Dikerjakan',completed:'Selesai',cancelled:'Dibatalkan'})[status]||status}
+function orderCard(order,mode){
+ const pickup=mode==='available'?(order.pickup_area||'Jabodetabek'):(order.pickup_address||'-');
+ const destination=mode==='available'?(order.destination_area||'Tujuan sesuai detail'):(order.destination_address||'-');
+ let action='';
+ if(mode==='available')action='<button class="btn" type="button" onclick="acceptDriverOrder(\''+order.id+'\')">Ambil Pesanan</button>';
+ if(mode==='current'){
+  const next=order.status==='accepted'?'on_the_way':order.status==='on_the_way'?'in_progress':order.status==='in_progress'?'completed':null;
+  const label=order.status==='accepted'?'Mulai Menuju Lokasi':order.status==='on_the_way'?'Mulai Pekerjaan':order.status==='in_progress'?'Selesaikan Pekerjaan':'';
+  if(next)action='<button class="btn" type="button" onclick="advanceDriverOrder(\''+order.id+'\',\''+next+'\')">'+label+'</button>';
+ }
+ const privateDetails=mode==='available'?'':'<div class="sub" style="margin-top:9px"><b>Pelanggan:</b> '+escapeHtml(order.customer_name||'-')+'<br><b>WhatsApp:</b> '+escapeHtml(order.customer_phone||'-')+'<br><b>Alamat jemput:</b> '+escapeHtml(order.pickup_address||'-')+'<br><b>Alamat tujuan:</b> '+escapeHtml(order.destination_address||'-')+'</div>';
+ return '<article class="doc-item" style="margin-top:10px"><div class="row-between"><b>'+escapeHtml(order.service_name)+'</b><span class="status '+(order.status==='completed'?'ok':'')+'">'+orderStatusText(order.status)+'</span></div><div class="sub" style="margin-top:7px">Kode: '+escapeHtml(order.order_code)+'<br>Jemput: '+escapeHtml(pickup)+'<br>Tujuan: '+escapeHtml(destination)+'<br>Tarif Driver: <b>'+moneyRp(order.price_amount)+'</b><br>'+new Date(order.created_at).toLocaleString('id-ID')+'</div>'+(order.description?'<p class="sub">'+escapeHtml(order.description)+'</p>':'')+privateDetails+action+'</article>';
+}
+function renderAvailableDriverOrders(){
+ const box=$('availableOrderList');
+ const rows=driverOrdersCache.available||[];
+ box.innerHTML=rows.length?rows.map(o=>orderCard(o,'available')).join(''):'<div class="empty"><div class="emoji">📥</div><b>Belum ada pesanan tersedia</b><p>Pesanan baru akan muncul di sini setelah Admin JOS menerbitkannya.</p></div>';
+}
+let driverHistorySelectedDate=null,driverHistorySelectedMonth=null;
+function driverDateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function driverDateFromKey(k){const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d,0,0,0,0)}
+function driverHistoryDate(o){return o.completed_at||o.updated_at||o.created_at}
+function renderDriverHistory(){
+ const today=new Date(),todayKey=driverDateKey(today);
+ if(!driverHistorySelectedDate)driverHistorySelectedDate=todayKey;
+ if(!driverHistorySelectedMonth)driverHistorySelectedMonth=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0");
+ const selected=driverDateFromKey(driverHistorySelectedDate),monthKey=driverHistorySelectedMonth;
+ const months=$("driverHistoryMonths"),dates=$("driverHistoryDates");
+ const monthStart=new Date(today.getFullYear(),today.getMonth()-2,1);
+ const monthItems=[];for(let i=0;i<3;i++){const x=new Date(monthStart.getFullYear(),monthStart.getMonth()+i,1);monthItems.push(x)}
+ months.innerHTML=monthItems.map(x=>{const k=x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0");return '<button type="button" class="'+(k===monthKey?"active":"")+'" onclick="selectDriverHistoryMonth(\''+k+'\')">'+x.toLocaleDateString("id-ID",{month:"long",year:"numeric"})+'</button>'}).join("");
+ const monthDate=driverDateFromKey(monthKey+"-01"),maxDay=new Date(monthDate.getFullYear(),monthDate.getMonth()+1,0).getDate();
+ const day=Math.min(selected.getDate(),maxDay),chosen=new Date(monthDate.getFullYear(),monthDate.getMonth(),day);
+ driverHistorySelectedDate=driverDateKey(chosen);
+ const dayList=[];for(let i=1;i<=maxDay;i++){dayList.push(new Date(monthDate.getFullYear(),monthDate.getMonth(),i))}
+ dates.innerHTML=dayList.map(x=>{const k=driverDateKey(x);return '<button type="button" class="'+(k===driverHistorySelectedDate?"active":"")+'" onclick="selectDriverHistoryDate(\''+k+'\')"><small>'+x.toLocaleDateString("id-ID",{weekday:"short"}).replace(".","")+'</small><b>'+x.getDate()+'</b><span>'+x.toLocaleDateString("id-ID",{month:"short"}).replace(".","")+'</span></button>'}).join(""); $("driverHistoryDayTitle").textContent=chosen.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}); requestAnimationFrame(()=>{const active=dates.querySelector(".active");if(active)active.scrollIntoView({block:"nearest",inline:"center",behavior:"auto"})});
+ const rows=driverOrdersCache.history||[];
+ const dayRows=rows.filter(o=>driverDateKey(new Date(driverHistoryDate(o)))===driverHistorySelectedDate);
+ const doneDay=dayRows.filter(o=>o.status==="completed");
+ const monthRows=rows.filter(o=>{const dt=new Date(driverHistoryDate(o));return dt.getFullYear()===chosen.getFullYear()&&dt.getMonth()===chosen.getMonth()&&o.status==="completed"});
+ const sum=arr=>arr.reduce((n,o)=>n+Number(o.price_amount||0),0);
+ $("driverHistoryDayIncome").textContent=moneyRp(sum(doneDay));
+ $("driverHistoryDayCount").textContent=String(doneDay.length);
+ $("driverHistoryMonthIncome").textContent=moneyRp(sum(monthRows));
+ $("driverHistoryMonthPeriod").textContent="Periode: "+chosen.toLocaleDateString("id-ID",{month:"long",year:"numeric"});
+ const short=chosen.toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short"}).replace(".","");
+ $("driverHistoryTransactionTitle").textContent="Riwayat Transaksi ("+short+")";
+ $("driverHistoryTransactionCount").textContent=dayRows.length+" transaksi";
+ const box=$("driverHistoryList");
+ box.innerHTML=dayRows.length?dayRows.map(o=>orderCard(o,"history")).join():'<div class="empty"><div class="emoji">🗂️</div><b>Tidak ada transaksi pada tanggal ini</b><p>Pilih tanggal lain untuk melihat riwayat pekerjaan pada hari tersebut.</p></div>';
+}
+function selectDriverHistoryMonth(key){driverHistorySelectedMonth=key;const old=driverDateFromKey(driverHistorySelectedDate||driverDateKey(new Date()));driverHistorySelectedDate=key+"-"+String(old.getDate()).padStart(2,"0");renderDriverHistory()}
+function selectDriverHistoryDate(key){driverHistorySelectedDate=key;driverHistorySelectedMonth=key.slice(0,7);renderDriverHistory()}
+async function loadDriverOrders(){
+ if(!currentDriverUser)return;
+ const availableBox=$('availableOrderList'),currentBox=$('currentOrderList'),historyBox=$('driverHistoryList');
+ try{
+  const safeFields='id,order_code,service_name,description,pickup_area,destination_area,price_amount,status,assigned_driver_id,created_at,accepted_at,completed_at,updated_at';
+  const [a,c,h]=await Promise.all([
+   db.from('driver_orders').select(safeFields).eq('status','available').is('assigned_driver_id',null).order('created_at',{ascending:false}),
+   db.from('driver_orders').select(safeFields).eq('assigned_driver_id',currentDriverUser.id).in('status',['accepted','on_the_way','in_progress']).order('created_at',{ascending:false}),
+   db.from('driver_orders').select(safeFields).eq('assigned_driver_id',currentDriverUser.id).in('status',['completed','cancelled']).order('created_at',{ascending:false})
+  ]);
+  if(a.error)throw a.error;if(c.error)throw c.error;if(h.error)throw h.error;
+  const privateIds=[...(c.data||[]),...(h.data||[])].map(o=>o.id);
+  let privateRows=[];
+  if(privateIds.length){
+   const {data:details,error:detailError}=await db.from('driver_order_details').select('*').in('order_id',privateIds);
+   if(detailError)throw detailError;privateRows=details||[];
+  }
+  const detailMap=Object.fromEntries(privateRows.map(d=>[d.order_id,d]));
+  driverOrdersCache={available:a.data||[],current:(c.data||[]).map(o=>({...o,...detailMap[o.id]})),history:(h.data||[]).map(o=>({...o,...detailMap[o.id]}))};
+  renderAvailableDriverOrders();
+  currentBox.innerHTML=driverOrdersCache.current.length?driverOrdersCache.current.map(o=>orderCard(o,'current')).join(''):'<div class="empty"><b>Belum ada pesanan yang diambil</b><p>Pesanan yang kamu terima akan muncul di sini.</p></div>';
+  renderDriverHistory();
+  const today=new Date().toLocaleDateString('en-CA');
+  const completedToday=driverOrdersCache.history.filter(o=>o.status==='completed'&&new Date(o.completed_at||o.updated_at).toLocaleDateString('en-CA')===today);
+ }catch(e){
+  availableBox.innerHTML='<div class="notice">Pesanan belum dapat dimuat: '+escapeHtml(e.message)+'</div>';
+  currentBox.innerHTML='<div class="empty">Gagal memuat pesanan aktif.</div>';
+  historyBox.innerHTML='<div class="empty">Gagal memuat riwayat.</div>';
+ }
+}
+async function acceptDriverOrder(id){
+ if(driverAccountStatus!=='approved'){alert('Akun Driver belum disetujui.');return}
+ if(!confirm('Ambil pesanan ini?'))return;
+ const {data,error}=await db.from('driver_orders').update({assigned_driver_id:currentDriverUser.id}).eq('id',id).eq('status','available').is('assigned_driver_id',null).select('id').maybeSingle();
+ if(error){alert(error.message);return}
+ if(!data){alert('Pesanan ini sudah diambil Driver lain. Muat ulang daftar pesanan.');return}
+ await loadDriverOrders();document.querySelector('[data-page="currentOrders"]').click();
+}
+async function advanceDriverOrder(id,status){
+ const label=status==='on_the_way'?'Mulai menuju lokasi?':status==='in_progress'?'Tandai mulai pekerjaan?':'Tandai pekerjaan selesai?';
+ if(!confirm(label))return;
+ const {data,error}=await db.from('driver_orders').update({status}).eq('id',id).eq('assigned_driver_id',currentDriverUser.id).select('id').maybeSingle();
+ if(error){alert(error.message);return}
+ if(!data){alert('Status pesanan tidak dapat diperbarui. Muat ulang halaman.');return}
+ await loadDriverOrders();
+ if(status==='completed')document.querySelector('[data-page="history"]').click();
+}
+async function loadDriverNotifications(){
+ if(!currentDriverUser)return;
+ const box=$('driverInboxList');
+ const {data,error}=await db.from('driver_notifications').select('*').eq('driver_id',currentDriverUser.id).order('created_at',{ascending:false}).limit(100);
+ if(error){box.innerHTML='<div class="notice">Notifikasi belum dapat dimuat: '+escapeHtml(error.message)+'</div>';return}
+ driverNotificationsCache=data||[];
+ const unread=driverNotificationsCache.filter(n=>!n.read_at).length;
+ const badge=$('driverUnreadBadge');badge.textContent=String(unread);badge.style.display=unread?'inline-block':'none';
+ box.innerHTML=driverNotificationsCache.length?driverNotificationsCache.map(n=>'<article class="doc-item" style="margin-top:10px;'+(!n.read_at?'border-left:4px solid var(--green);':'')+'"><div class="row-between"><b>'+escapeHtml(n.title)+'</b><span class="sub">'+new Date(n.created_at).toLocaleString('id-ID')+'</span></div><p class="sub">'+escapeHtml(n.body)+'</p>'+(!n.read_at?'<button class="btn secondary" style="margin-top:8px" type="button" onclick="markDriverNotificationRead(\''+n.id+'\')">Tandai sudah dibaca</button>':'<span class="sub">Sudah dibaca</span>')+'</article>').join(''):'<div class="empty"><b>Belum ada notifikasi</b><p>Pesan dari Admin dan pemberitahuan pesanan akan muncul di sini.</p></div>';
+}
+async function markDriverNotificationRead(id){
+ const {error}=await db.from('driver_notifications').update({read_at:new Date().toISOString()}).eq('id',id).eq('driver_id',currentDriverUser.id);
+ if(error){alert(error.message);return}await loadDriverNotifications();
+}
+function statusLabel(s){return s==="approved"?"Disetujui":s==="rejected"?"Ditolak":s==="suspended"?"Ditangguhkan":"Menunggu verifikasi"}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("registerForm").addEventListener("submit",async e=>{
+ e.preventDefault();clearMessage();const btn=$("registerButton");setBusy(btn,true,"Daftar sebagai Driver");
+ const full_name=$("regName").value.trim(),phone=$("regPhone").value.trim(),email=$("regEmail").value.trim(),password=$("regPassword").value,vehicle_type=$("regVehicle").value,license_plate=$("regPlate").value.trim().toUpperCase();
+ try{
+  const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:"https://jasaorangsuruhanjos-cmyk.github.io/MITRA-STAGING/driver-jos/",data:{driver_registration:true,full_name,phone,vehicle_type,license_plate}}});
+  if(error)throw error;
+  if(data.session){await completeRegistration(data.user);message("Pendaftaran berhasil dikirim. Status akun dan kendaraan menunggu persetujuan admin.","success");await loadApp(data.user)}
+  else{message("Pendaftaran akun berhasil. Silakan cek email untuk verifikasi, lalu masuk kembali. Data pendaftaran tersimpan pada akun Anda.","success");showAuth("login")}
+ }catch(err){message(err.message||"Pendaftaran gagal. Coba kembali.","error")}
+ finally{setBusy(btn,false,"Daftar sebagai Driver")}
+});
+$("resendConfirmButton").addEventListener("click",async()=>{
+ clearMessage();
+ const email=$("loginEmail").value.trim();
+ if(!email){message("Masukkan email Driver pada kolom Email terlebih dahulu.","error");$("loginEmail").focus();return}
+ const btn=$("resendConfirmButton");btn.disabled=true;btn.textContent="Mengirim...";
+ try{
+  const {error}=await db.auth.resend({type:"signup",email,options:{emailRedirectTo:"https://jasaorangsuruhanjos-cmyk.github.io/MITRA-STAGING/driver-jos/"}});
+  if(error)throw error;
+  message("Permintaan email verifikasi sudah dikirim. Periksa Kotak Masuk, Spam, dan Promosi.","success");
+ }catch(err){message(err.message||"Email verifikasi belum dapat dikirim. Coba lagi nanti.","error")}
+ finally{btn.disabled=false;btn.textContent="Kirim ulang email verifikasi"}
+});
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();clearMessage();const btn=$("loginButton");setBusy(btn,true,"Masuk");
+ try{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});if(error)throw error;await loadApp(data.user)}
+ catch(err){message(err.message||"Tidak dapat masuk. Periksa email dan password.","error")}
+ finally{setBusy(btn,false,"Masuk")}
+});
+async function loadDriverDocuments(userId){
+ const {data,error}=await db.from("driver_documents").select("document_type,verification_status,storage_path").eq("driver_id",userId);
+ if(error) throw error;
+ driverDocumentMap={};(data||[]).forEach(d=>driverDocumentMap[d.document_type]=d);
+ let uploadedCount=0,approved=0,needsAction=0;
+ for(const [type,label] of DRIVER_DOCS){
+  const row=driverDocumentMap[type],state=$("state-"+type),input=$("doc-"+type);
+  const item=input?.closest(".doc-item");
+  const shouldShow=!row||row.verification_status==="rejected";
+  if(item)item.style.display=shouldShow?"":"none";
+  if(row){
+   uploadedCount++;
+   state.textContent=row.verification_status==="approved"?"Disetujui":row.verification_status==="rejected"?"Ditolak • Silakan unggah ulang dokumen yang benar":"Terkirim • Menunggu verifikasi";
+   if(row.verification_status==="approved")approved++;
+   if(row.verification_status==="rejected")needsAction++;
+   const {data:signed}=await db.storage.from("driver-private-documents").createSignedUrl(row.storage_path,300);
+   if(signed?.signedUrl){
+    let img=document.getElementById("preview-"+type);
+    if(!img){img=document.createElement("img");img.id="preview-"+type;img.className="doc-preview";state.after(img)}
+    img.src=signed.signedUrl;
+   }
+  }else state.textContent="Belum diunggah";
+ }
+ const complete=uploadedCount===DRIVER_DOCS.length&&needsAction===0;
+ $("docCount").textContent=uploadedCount+"/7";
+ $("docCount").className="status "+(complete?"ok":"");
+ $("documentList").style.display=complete?"none":"";
+ $("uploadDocumentsButton").style.display=complete?"none":"";
+ const help=$("uploadDocumentsButton").nextElementSibling;
+ if(help)help.style.display=complete?"none":"";
+ let summary=document.getElementById("documentCompleteMessage");
+ if(!summary){summary=document.createElement("div");summary.id="documentCompleteMessage";summary.className="notice";$("documentList").after(summary)}
+ summary.style.display=complete?"block":"none";
+ summary.textContent="Semua dokumen sudah terkirim. Form upload akan muncul kembali jika ada dokumen yang ditolak admin dan perlu diunggah ulang.";
+}
+function documentMessage(text,type="success"){const el=$("documentMessage");el.textContent=text;el.className="message show "+type}
+$("uploadDocumentsButton").addEventListener("click",async()=>{
+ if(!currentDriverUser){documentMessage("Silakan masuk kembali.","error");return}
+ const btn=$("uploadDocumentsButton");btn.disabled=true;btn.textContent="Mengunggah…";
+ let uploaded=0,failed=0;
+ try{
+  for(const [type,label] of DRIVER_DOCS){
+   const input=$("doc-"+type),file=input.files?.[0];if(!file)continue;
+   const state=$("state-"+type);
+   const extFromName=(file.name.split(".").pop()||"").toLowerCase();
+   const mimeMap={"jpg":"image/jpeg","jpeg":"image/jpeg","png":"image/png","webp":"image/webp"};
+   const contentType=file.type||mimeMap[extFromName]||"";
+   if(!["image/jpeg","image/png","image/webp"].includes(contentType)){state.textContent="Gagal: format file tidak didukung ("+(file.type||extFromName||"tidak diketahui")+")";failed++;continue}
+   if(file.size>10*1024*1024){state.textContent="Gagal: file melebihi 10 MB";failed++;continue}
+   state.textContent="Sedang mengunggah foto…";
+   const ext=contentType==="image/jpeg"?"jpg":contentType==="image/png"?"png":"webp";
+   const previous=driverDocumentMap[type],path=currentDriverUser.id+"/"+type+"-"+Date.now()+"."+ext;
+   const {error:uploadError}=await db.storage.from("driver-private-documents").upload(path,file,{contentType,upsert:false});
+   if(uploadError){state.textContent="GAGAL UPLOAD: "+uploadError.message;failed++;continue}
+   const {error:rowError}=await db.from("driver_documents").upsert({driver_id:currentDriverUser.id,document_type:type,storage_path:path,verification_status:"pending"},{onConflict:"driver_id,document_type"});
+   if(rowError){await db.storage.from("driver-private-documents").remove([path]);state.textContent="GAGAL SIMPAN DATA: "+rowError.message;failed++;continue}
+   if(previous?.storage_path) await db.storage.from("driver-private-documents").remove([previous.storage_path]);
+   driverDocumentMap[type]={document_type:type,verification_status:"pending",storage_path:path};
+   uploaded++;input.value="";state.textContent="Terkirim • Menunggu verifikasi";
+  }
+  await loadDriverDocuments(currentDriverUser.id);
+  documentMessage(uploaded+" dokumen berhasil diunggah"+(failed?", "+failed+" gagal. Lihat pesan merah tepat di bawah tiap dokumen untuk mengetahui penyebabnya.":"."),failed?"error":"success");
+ }catch(err){documentMessage(err.message||"Upload gagal. Coba kembali.","error")}
+ finally{btn.disabled=false;btn.textContent="Upload dokumen yang dipilih"}
+});
+$("driverPayoutMethod").addEventListener("change",()=>{$("driverPayoutBankField").style.display=$("driverPayoutMethod").value==="Bank"?"":"none"});
+$("driverSavePayout").addEventListener("click",async()=>{
+ const method=$("driverPayoutMethod").value.trim(),owner=$("driverPayoutName").value.trim(),bank=$("driverPayoutBank").value.trim(),number=$("driverPayoutNumber").value.trim(),button=$("driverSavePayout"),msg=$("driverPayoutMsg");
+ if(!currentDriverUser){msg.textContent="Sesi Driver tidak ditemukan. Silakan login kembali.";msg.className="message show error";return}
+ if(!method||!owner||!number){msg.textContent="Metode, nama pemilik, dan nomor tujuan pencairan wajib diisi.";msg.className="message show error";return}
+ if(method==="Bank"&&!bank){msg.textContent="Nama bank wajib diisi untuk transfer bank.";msg.className="message show error";return}
+ button.disabled=true;button.textContent="Menyimpan...";msg.textContent="Menyimpan rekening pencairan...";msg.className="message show";
+ try{
+  const {data,error}=await db.from("driver_profiles").update({metode_pencairan:method,nama_pemilik_pencairan:owner,bank_pencairan:method==="Bank"?bank:null,nomor_pencairan:number}).eq("user_id",currentDriverUser.id).select("user_id").single();
+  if(error)throw error;
+  ["driverPayoutMethod","driverPayoutName","driverPayoutBank","driverPayoutNumber"].forEach(id=>$(id).disabled=true);
+  button.classList.add("hidden");msg.textContent="✓ Rekening pencairan berhasil disimpan. Untuk perubahan rekening, hubungi Admin JOS.";msg.className="message show success";
+ }catch(error){msg.textContent="Gagal menyimpan rekening: "+(error.message||"Terjadi kesalahan.");msg.className="message show error"}
+ finally{button.disabled=false;button.textContent="💾 Simpan rekening pencairan"}
+});
+
+$("signOutButton").addEventListener("click",async()=>{currentDriverUser=null;await db.auth.signOut();$("appPanel").classList.add("hidden");$("bottomNav").classList.add("hidden");$("authPanel").classList.remove("hidden");showAuth("login")});
+$('driverEnablePush')?.addEventListener('click',enableDriverNotifications);
+async function enableDriverNotifications(){
+ const button=$('driverEnablePush'),box=$('driverPushMsg');
+ if(button){button.disabled=true;button.textContent='Mengaktifkan...'}
+ if(box){box.textContent='Memeriksa izin notifikasi perangkat...';box.className='message show'}
+ try{
+  if(window.JOSAndroid){
+   if(!window.JOSAndroid.areNotificationsEnabled()){
+    window.JOSAndroid.requestNotifications();
+    if(box)box.textContent='Silakan izinkan notifikasi pada dialog Android, lalu tekan tombol ini kembali.';
+    return;
+   }
+   const token=String(window.JOSAndroid.getFcmToken()||'');
+   if(!token)throw new Error('Token FCM perangkat belum tersedia. Pastikan APK Driver sudah terhubung ke layanan notifikasi.');
+   if(box)box.textContent='Izin notifikasi Android aktif dan token perangkat tersedia. Pengiriman notifikasi Driver tetap memerlukan pendaftaran token pada layanan Driver.';
+   if(button)button.textContent='✓ Izin notifikasi HP aktif';
+   return;
+  }
+  if(!('Notification' in window))throw new Error('Perangkat/browser ini tidak mendukung notifikasi.');
+  if(!('serviceWorker' in navigator))throw new Error('Service worker belum didukung browser ini.');
+  const permission=await Notification.requestPermission();
+  if(permission!=='granted')throw new Error('Izin notifikasi belum diberikan. Aktifkan melalui pengaturan situs di HP.');
+  if(box)box.textContent='Izin notifikasi browser aktif. Pengiriman notifikasi saat aplikasi tertutup belum diaktifkan untuk Driver.';
+  if(button)button.textContent='✓ Izin notifikasi browser aktif';
+ }catch(error){
+  if(box){box.textContent='Gagal mengaktifkan notifikasi: '+(error.message||'Kesalahan tidak diketahui');box.className='message show error'}
+  if(button)button.textContent='🔔 Aktifkan notifikasi di HP';
+ }finally{if(button)button.disabled=false}
+}
+document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===btn));document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x.id!==btn.dataset.page));if(btn.dataset.page==="inbox")loadDriverNotifications();if(["availableOrders","currentOrders","history"].includes(btn.dataset.page))loadDriverOrders();if(btn.dataset.page==="history"){const now=new Date();driverHistorySelectedDate=driverDateKey(now);driverHistorySelectedMonth=driverHistorySelectedDate.slice(0,7);renderDriverHistory();}window.scrollTo({top:0,behavior:"smooth"})}));
+(async()=>{const {data:{session}}=await db.auth.getSession();if(session)await loadApp(session.user);else showAuth("login");db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){$("appPanel").classList.add("hidden");$("bottomNav").classList.add("hidden");$("authPanel").classList.remove("hidden")}})})();
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("../service-worker.js?v=jos-driver-production-1",{scope:"../",updateViaCache:"none"}).then(reg=>reg.update()).catch(e=>console.warn("SW JOS Driver:",e)));
+</script>
+</body></html>

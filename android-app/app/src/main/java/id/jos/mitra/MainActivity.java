@@ -37,7 +37,7 @@ public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 4102;
     private static final int LOCATION_REQUEST = 4103;
     private static final int NOTIFICATION_PERMISSION_REQUEST = 4104;
-    private static final String NOTIFICATION_CHANNEL_ID = "jos_mitra_orders_v3";
+    private static final String NOTIFICATION_CHANNEL_ID = "jos_mitra_orders_v4";
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private WebView webView;
     private ProgressBar progress;
@@ -176,6 +176,11 @@ public class MainActivity extends Activity {
                 NOTIFICATION_CHANNEL_ID, "Pesanan JOS Mitra", NotificationManager.IMPORTANCE_HIGH);
             channel.setDescription("Pemberitahuan pesanan baru dan pembaruan tugas Mitra JOS.");
             channel.enableVibration(true);
+            channel.setSound(Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.jos_order_alert),
+                new android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build());
             NotificationManager manager = getSystemService(NotificationManager.class);
             if (manager != null) manager.createNotificationChannel(channel);
         }

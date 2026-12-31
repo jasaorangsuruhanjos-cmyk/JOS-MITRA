@@ -2,6 +2,7 @@ package id.jos.mitra;
 
 import android.app.PendingIntent;
 import android.content.Intent;
+import android.net.Uri;
 import android.content.SharedPreferences;
 import android.os.Build;
 import androidx.core.app.NotificationCompat;
@@ -10,7 +11,7 @@ import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
 public class JosMitraFirebaseMessagingService extends FirebaseMessagingService {
-    private static final String CHANNEL_ID = "jos_mitra_orders_v3";
+    private static final String CHANNEL_ID = "jos_mitra_orders_v4";
 
     @Override
     public void onNewToken(String token) {
@@ -48,6 +49,7 @@ public class JosMitraFirebaseMessagingService extends FirebaseMessagingService {
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setAutoCancel(true)
             .setVibrate(new long[]{0, 300, 120, 300, 120, 500})
+            .setSound(Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.jos_order_alert))
             .setContentIntent(pending);
 
         try {

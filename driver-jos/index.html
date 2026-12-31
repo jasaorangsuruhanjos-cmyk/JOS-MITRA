@@ -256,7 +256,7 @@ async function loadApp(user){
   ]);
   if(pe) throw pe;if(ve) throw ve;
   if(!profile){$("profileDetails").textContent="Profil belum ditemukan. Silakan hubungi Admin JOS.";return}
-   await loadDriverDocuments(user.id);
+   // Dokumen dan foto dimuat setelah data profil tampil agar halaman Akun tidak tertahan.
   const names={pickup:"Pickup",blind_van:"Blind Van",engkel:"Engkel",truk:"Truk"};
   const status=profile.account_status||"pending";
   driverAccountStatus=status;
@@ -282,11 +282,16 @@ async function loadApp(user){
   $("driverPayoutMsg").className=payoutSaved?"message show success":"message";
   $("driverPayoutBankField").style.display=$("driverPayoutMethod").value==="Bank"?"":"none";
   $("profileDetails").innerHTML="<b>"+escapeHtml(profile.full_name)+"</b><br>WhatsApp: "+escapeHtml(profile.phone)+"<br>Area: "+escapeHtml(profile.service_area)+"<br>Status kerja: "+(status==="approved"?"Aktif":"Menunggu persetujuan") +"<br>Kendaraan: "+(vehicle?escapeHtml(names[vehicle.vehicle_type]||vehicle.vehicle_type)+"<br>Nomor polisi: "+escapeHtml(vehicle.license_plate):"Belum terdaftar");
-  const profilePhoto=driverDocumentMap.profile_photo;
-  if(profilePhoto?.storage_path){
-   const {data:photoUrl}=await db.storage.from("driver-private-documents").createSignedUrl(profilePhoto.storage_path,300);
-   if(photoUrl?.signedUrl){$("driverProfilePhoto").src=photoUrl.signedUrl;$("driverProfilePhoto").style.display="block";$("driverAvatarFallback").style.display="none"}
-  }else{$("driverProfilePhoto").style.display="none";$("driverAvatarFallback").style.display="flex"}
+  // Tampilkan profil lebih dahulu; dokumen dan foto diproses di latar belakang.
+  $("driverProfilePhoto").style.display="none";
+  $("driverAvatarFallback").style.display="flex";
+  loadDriverDocuments(user.id).then(async()=>{
+   const profilePhoto=driverDocumentMap.profile_photo;
+   if(profilePhoto?.storage_path){
+    const {data:photoUrl}=await db.storage.from("driver-private-documents").createSignedUrl(profilePhoto.storage_path,300);
+    if(photoUrl?.signedUrl){$("driverProfilePhoto").src=photoUrl.signedUrl;$("driverProfilePhoto").style.display="block";$("driverAvatarFallback").style.display="none"}
+   }
+  }).catch(error=>console.warn("Dokumen Driver dimuat di latar belakang:",error));
 
   await Promise.all([loadDriverOrders(),loadDriverNotifications()]);
   if(window.JOSAndroid)requestDriverApkPermissionsOnce();
@@ -447,6 +452,12 @@ async function loadDriverDocuments(userId){
  const {data,error}=await db.from("driver_documents").select("document_type,verification_status,storage_path").eq("driver_id",userId);
  if(error) throw error;
  driverDocumentMap={};(data||[]).forEach(d=>driverDocumentMap[d.document_type]=d);
+ // Buat signed URL dokumen secara paralel, bukan satu per satu.
+ const signedPairs=await Promise.all((data||[]).filter(d=>d.storage_path).map(async d=>{
+  const {data:signed}=await db.storage.from("driver-private-documents").createSignedUrl(d.storage_path,300);
+  return [d.document_type,signed?.signedUrl||null];
+ }));
+ const signedUrlMap=Object.fromEntries(signedPairs);
  let uploadedCount=0,approved=0,needsAction=0;
  for(const [type,label] of DRIVER_DOCS){
   const row=driverDocumentMap[type],state=$("state-"+type),input=$("doc-"+type);
@@ -458,11 +469,11 @@ async function loadDriverDocuments(userId){
    state.textContent=row.verification_status==="approved"?"Disetujui":row.verification_status==="rejected"?"Ditolak • Silakan unggah ulang dokumen yang benar":"Terkirim • Menunggu verifikasi";
    if(row.verification_status==="approved")approved++;
    if(row.verification_status==="rejected")needsAction++;
-   const {data:signed}=await db.storage.from("driver-private-documents").createSignedUrl(row.storage_path,300);
-   if(signed?.signedUrl){
+   const signedUrl=signedUrlMap[type];
+   if(signedUrl){
     let img=document.getElementById("preview-"+type);
     if(!img){img=document.createElement("img");img.id="preview-"+type;img.className="doc-preview";state.after(img)}
-    img.src=signed.signedUrl;
+    img.src=signedUrl;
    }
   }else state.textContent="Belum diunggah";
  }

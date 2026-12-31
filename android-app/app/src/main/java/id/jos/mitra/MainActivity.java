@@ -37,7 +37,8 @@ public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 4102;
     private static final int LOCATION_REQUEST = 4103;
     private static final int NOTIFICATION_PERMISSION_REQUEST = 4104;
-    private static final String NOTIFICATION_CHANNEL_ID = "jos_mitra_orders_v5";
+    private static final String ORDER_NOTIFICATION_CHANNEL_ID = "jos_mitra_orders_v6";
+    private static final String GENERAL_NOTIFICATION_CHANNEL_ID = "jos_mitra_general_v1";
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private WebView webView;
     private ProgressBar progress;
@@ -172,17 +173,27 @@ public class MainActivity extends Activity {
 
     private void createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel channel = new NotificationChannel(
-                NOTIFICATION_CHANNEL_ID, "Pesanan JOS Mitra", NotificationManager.IMPORTANCE_HIGH);
-            channel.setDescription("Pemberitahuan pesanan baru dan pembaruan tugas Mitra JOS.");
-            channel.enableVibration(true);
-            channel.setSound(Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.jos_order_alert),
-                new android.media.AudioAttributes.Builder()
-                    .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
-                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build());
+            android.media.AudioAttributes notificationAudio = new android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build();
+            NotificationChannel orderChannel = new NotificationChannel(
+                ORDER_NOTIFICATION_CHANNEL_ID, "Pesanan Baru JOS", NotificationManager.IMPORTANCE_HIGH);
+            orderChannel.setDescription("Nada khusus saat ada pesanan baru yang tersedia.");
+            orderChannel.enableVibration(true);
+            orderChannel.setSound(Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.jos_order_alert), notificationAudio);
+
+            NotificationChannel generalChannel = new NotificationChannel(
+                GENERAL_NOTIFICATION_CHANNEL_ID, "Notifikasi JOS Lainnya", NotificationManager.IMPORTANCE_HIGH);
+            generalChannel.setDescription("Chat, perubahan status, pengumuman, dan pemberitahuan akun.");
+            generalChannel.enableVibration(true);
+            generalChannel.setSound(android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION), notificationAudio);
+
             NotificationManager manager = getSystemService(NotificationManager.class);
-            if (manager != null) manager.createNotificationChannel(channel);
+            if (manager != null) {
+                manager.createNotificationChannel(orderChannel);
+                manager.createNotificationChannel(generalChannel);
+            }
         }
     }
 

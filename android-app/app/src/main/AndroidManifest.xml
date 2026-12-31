@@ -9,7 +9,7 @@
   android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
   android:theme="@android:style/Theme.Material.Light.NoActionBar"
   android:usesCleartextTraffic="false" android:supportsRtl="true">
-  <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="jos_mitra_orders_v5"/>
+  <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="jos_mitra_general_v1"/>
   <service android:name=".JosMitraFirebaseMessagingService" android:exported="false">
    <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT"/></intent-filter>
   </service>

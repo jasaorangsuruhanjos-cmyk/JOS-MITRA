@@ -11,7 +11,8 @@ import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
 public class JosMitraFirebaseMessagingService extends FirebaseMessagingService {
-    private static final String CHANNEL_ID = "jos_mitra_orders_v5";
+    private static final String ORDER_CHANNEL_ID = "jos_mitra_orders_v6";
+    private static final String GENERAL_CHANNEL_ID = "jos_mitra_general_v1";
 
     @Override
     public void onNewToken(String token) {
@@ -34,13 +35,17 @@ public class JosMitraFirebaseMessagingService extends FirebaseMessagingService {
             if (message.getData().get("body") != null) body = message.getData().get("body");
         }
 
+        String type = message.getData() == null ? "" : message.getData().getOrDefault("type", "");
+        boolean isNewOrder = "new_order".equals(type);
+        String channelId = isNewOrder ? ORDER_CHANNEL_ID : GENERAL_CHANNEL_ID;
+
         Intent open = new Intent(this, MainActivity.class);
         open.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pending = PendingIntent.getActivity(
             this, 4105, open,
             PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0)
         );
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, channelId)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(title)
             .setContentText(body)
@@ -49,7 +54,7 @@ public class JosMitraFirebaseMessagingService extends FirebaseMessagingService {
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setAutoCancel(true)
             .setVibrate(new long[]{0, 300, 120, 300, 120, 500})
-            .setSound(Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.jos_order_alert))
+            .setSound(isNewOrder ? Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.jos_order_alert) : android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION))
             .setContentIntent(pending);
 
         try {

@@ -37,7 +37,7 @@ public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 4102;
     private static final int LOCATION_REQUEST = 4103;
     private static final int NOTIFICATION_PERMISSION_REQUEST = 4104;
-    private static final String NOTIFICATION_CHANNEL_ID = "jos_mitra_orders_v4";
+    private static final String NOTIFICATION_CHANNEL_ID = "jos_mitra_orders_v5";
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private WebView webView;
     private ProgressBar progress;

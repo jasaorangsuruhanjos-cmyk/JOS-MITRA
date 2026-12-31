@@ -11,7 +11,7 @@ import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
 public class JosMitraFirebaseMessagingService extends FirebaseMessagingService {
-    private static final String CHANNEL_ID = "jos_mitra_orders_v4";
+    private static final String CHANNEL_ID = "jos_mitra_orders_v5";
 
     @Override
     public void onNewToken(String token) {

@@ -177,7 +177,7 @@ html.driver-web #driverNotificationSettings{display:none!important}
    <button class="btn" id="driverEnablePush" type="button">🔔 Aktifkan notifikasi di HP</button>
    <div id="driverPushMsg" class="message" aria-live="polite"></div>
   </div>
-  <div class="panel"><div class="row-between"><div class="title">Kelengkapan Dokumen</div><span id="docCount" class="status">0/7</span></div><p class="sub">Unggah foto yang jelas. Semua dokumen disimpan secara privat dan hanya dapat diakses oleh akun Driver pemiliknya.</p><div class="doc-list" id="documentList"><div class="doc-item"><label for="doc-profile_photo">Foto profil</label><input id="doc-profile_photo" type="file" accept="image/jpeg,image/png,image/webp" capture="user"><div class="doc-state" id="state-profile_photo">Belum diunggah</div></div><div class="doc-item"><label for="doc-ktp">Foto KTP</label><input id="doc-ktp" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"><div class="doc-state" id="state-ktp">Belum diunggah</div></div><div class="doc-item"><label for="doc-sim">Foto SIM</label><input id="doc-sim" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"><div class="doc-state" id="state-sim">Belum diunggah</div></div><div class="doc-item"><label for="doc-stnk">Foto STNK</label><input id="doc-stnk" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"><div class="doc-state" id="state-stnk">Belum diunggah</div></div><div class="doc-item"><label for="doc-selfie_ktp">Selfie bersama KTP</label><input id="doc-selfie_ktp" type="file" accept="image/jpeg,image/png,image/webp" capture="user"><div class="doc-state" id="state-selfie_ktp">Belum diunggah</div></div><div class="doc-item"><label for="doc-vehicle_front">Foto kendaraan tampak depan</label><input id="doc-vehicle_front" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"><div class="doc-state" id="state-vehicle_front">Belum diunggah</div></div><div class="doc-item"><label for="doc-vehicle_side">Foto kendaraan tampak samping</label><input id="doc-vehicle_side" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"><div class="doc-state" id="state-vehicle_side">Belum diunggah</div></div></div><div id="documentMessage" class="message"></div><button class="btn" id="uploadDocumentsButton" type="button" style="margin-top:12px">Upload dokumen yang dipilih</button><p class="sub" style="margin-top:9px">Format JPG, PNG, atau WEBP. Maksimal 10 MB per foto. Kamu bisa mengunggah bertahap.</p></div>
+  <div class="panel" id="driverDocumentsPanel"><div class="row-between"><div class="title">Kelengkapan Dokumen</div><span id="docCount" class="status">0/7</span></div><p class="sub">Unggah foto yang jelas. Semua dokumen disimpan secara privat dan hanya dapat diakses oleh akun Driver pemiliknya.</p><div class="doc-list" id="documentList"><div class="doc-item"><label for="doc-profile_photo">Foto profil</label><input id="doc-profile_photo" type="file" accept="image/jpeg,image/png,image/webp" capture="user"><div class="doc-state" id="state-profile_photo">Belum diunggah</div></div><div class="doc-item"><label for="doc-ktp">Foto KTP</label><input id="doc-ktp" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"><div class="doc-state" id="state-ktp">Belum diunggah</div></div><div class="doc-item"><label for="doc-sim">Foto SIM</label><input id="doc-sim" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"><div class="doc-state" id="state-sim">Belum diunggah</div></div><div class="doc-item"><label for="doc-stnk">Foto STNK</label><input id="doc-stnk" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"><div class="doc-state" id="state-stnk">Belum diunggah</div></div><div class="doc-item"><label for="doc-selfie_ktp">Selfie bersama KTP</label><input id="doc-selfie_ktp" type="file" accept="image/jpeg,image/png,image/webp" capture="user"><div class="doc-state" id="state-selfie_ktp">Belum diunggah</div></div><div class="doc-item"><label for="doc-vehicle_front">Foto kendaraan tampak depan</label><input id="doc-vehicle_front" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"><div class="doc-state" id="state-vehicle_front">Belum diunggah</div></div><div class="doc-item"><label for="doc-vehicle_side">Foto kendaraan tampak samping</label><input id="doc-vehicle_side" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"><div class="doc-state" id="state-vehicle_side">Belum diunggah</div></div></div><div id="documentMessage" class="message"></div><button class="btn" id="uploadDocumentsButton" type="button" style="margin-top:12px">Upload dokumen yang dipilih</button><p class="sub" style="margin-top:9px">Format JPG, PNG, atau WEBP. Maksimal 10 MB per foto. Kamu bisa mengunggah bertahap.</p></div>
   <div class="panel" style="margin-top:18px"><button class="btn secondary" id="signOutButton" type="button">Keluar akun</button></div>
  </section>
 </section>
@@ -282,16 +282,24 @@ async function loadApp(user){
   $("driverPayoutMsg").className=payoutSaved?"message show success":"message";
   $("driverPayoutBankField").style.display=$("driverPayoutMethod").value==="Bank"?"":"none";
   $("profileDetails").innerHTML="<b>"+escapeHtml(profile.full_name)+"</b><br>WhatsApp: "+escapeHtml(profile.phone)+"<br>Area: "+escapeHtml(profile.service_area)+"<br>Status kerja: "+(status==="approved"?"Aktif":"Menunggu persetujuan") +"<br>Kendaraan: "+(vehicle?escapeHtml(names[vehicle.vehicle_type]||vehicle.vehicle_type)+"<br>Nomor polisi: "+escapeHtml(vehicle.license_plate):"Belum terdaftar");
-  // Tampilkan profil lebih dahulu; dokumen dan foto diproses di latar belakang.
+  // Akun aktif dan akun yang masih menunggu persetujuan tidak perlu memuat/menampilkan formulir dokumen.
+  const documentsPanel=$("driverDocumentsPanel");
+  const canManageDocuments=status!=="approved"&&status!=="pending";
+  if(documentsPanel)documentsPanel.classList.toggle("hidden",!canManageDocuments);
   $("driverProfilePhoto").style.display="none";
   $("driverAvatarFallback").style.display="flex";
-  loadDriverDocuments(user.id).then(async()=>{
-   const profilePhoto=driverDocumentMap.profile_photo;
-   if(profilePhoto?.storage_path){
-    const {data:photoUrl}=await db.storage.from("driver-private-documents").createSignedUrl(profilePhoto.storage_path,300);
-    if(photoUrl?.signedUrl){$("driverProfilePhoto").src=photoUrl.signedUrl;$("driverProfilePhoto").style.display="block";$("driverAvatarFallback").style.display="none"}
-   }
-  }).catch(error=>console.warn("Dokumen Driver dimuat di latar belakang:",error));
+  // Ambil hanya foto profil (satu baris), tanpa memuat seluruh dokumen.
+  db.from("driver_documents").select("storage_path").eq("driver_id",user.id).eq("document_type","profile_photo").maybeSingle()
+   .then(async({data:photoRow,error:photoError})=>{
+    if(photoError)throw photoError;
+    if(photoRow?.storage_path){
+     const {data:photoUrl}=await db.storage.from("driver-private-documents").createSignedUrl(photoRow.storage_path,300);
+     if(photoUrl?.signedUrl){$("driverProfilePhoto").src=photoUrl.signedUrl;$("driverProfilePhoto").style.display="block";$("driverAvatarFallback").style.display="none"}
+    }
+   }).catch(error=>console.warn("Foto profil Driver belum dapat dimuat:",error));
+  if(canManageDocuments){
+   loadDriverDocuments(user.id).catch(error=>console.warn("Dokumen Driver dimuat di latar belakang:",error));
+  }
 
   await Promise.all([loadDriverOrders(),loadDriverNotifications()]);
   if(window.JOSAndroid)requestDriverApkPermissionsOnce();

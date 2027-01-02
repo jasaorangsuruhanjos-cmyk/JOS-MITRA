@@ -169,7 +169,38 @@ body{padding-bottom:0!important}
 .jos-mitra-agreement>a{display:inline-block;margin:0 0 10px;color:#0878d1;font-weight:850;text-decoration:underline}
 .jos-mitra-agreement label{display:flex;align-items:flex-start;gap:9px;font-weight:750;cursor:pointer}
 .jos-mitra-agreement input{width:18px;height:18px;flex:0 0 18px;margin:1px 0 0;accent-color:#16834b}
-</style></head><body>
+</style>
+<style id="jos-order-card-whatsapp-layout">
+/* Kartu pesanan portal Mitra disusun seperti ringkasan WhatsApp: berurutan, terbaca, dan nyaman di layar HP. */
+.jos-order-card{padding:16px!important;border:1px solid #dcebe2!important;border-radius:18px!important;background:#fff!important;box-shadow:0 5px 18px rgba(18,87,48,.06)!important;overflow:hidden}
+.jos-order-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-bottom:13px;border-bottom:1px solid #e8f0eb}
+.jos-order-top>div{min-width:0;display:flex;flex-direction:column;gap:4px}
+.jos-order-kicker,.jos-order-summary span{font-size:9px;letter-spacing:.55px;font-weight:850;color:#728579}
+.jos-order-top strong{font-size:14px;line-height:1.35;overflow-wrap:anywhere;color:#183b2b}
+.jos-order-status{flex:0 0 auto;border-radius:20px;padding:5px 9px;background:#e7f7ed;color:#16834b;font-size:10px;font-weight:850;text-transform:uppercase}
+.jos-order-section{padding:13px 0;border-bottom:1px solid #edf2ee}
+.jos-order-section-title{font-size:10px;letter-spacing:.45px;font-weight:900;color:#61766a;margin-bottom:7px}
+.jos-order-service{font-size:15px;line-height:1.45;font-weight:850;color:#183b2b}
+.jos-order-time{margin-top:6px;font-size:12px;line-height:1.5;color:#52665a}
+.jos-order-address,.jos-order-note{font-size:12px;line-height:1.65;color:#344b3d;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.jos-order-map{display:inline-flex;margin-top:9px;padding:7px 10px;border-radius:9px;background:#eef8f1;color:#137342;text-decoration:none;font-size:11px;font-weight:850}
+.jos-order-value{font-size:13px;font-weight:750;color:#233d2e}
+.jos-order-photo{display:inline-block;margin-top:7px;color:#167b49;font-size:11px;font-weight:750;text-decoration:none}
+.jos-order-summary{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:10px;margin-top:13px;padding:13px;border-radius:13px;background:#f0f8f2}
+.jos-order-summary>div{min-width:0;display:flex;flex-direction:column;gap:5px}
+.jos-order-summary strong{font-size:15px;line-height:1.35;color:#183b2b;overflow-wrap:anywhere}
+.jos-order-income{padding-left:11px;border-left:1px solid #d5e8da}
+.jos-order-income strong{font-size:17px;color:#16834b}
+.jos-order-progress{font-size:10px;color:#65796c}
+.jos-order-role{margin-top:9px}
+.jos-order-team{margin-top:10px;padding:10px 11px;border-radius:11px;background:#f6faf7;font-size:11px;line-height:1.5;color:#40594a}
+.jos-order-team>div{margin-top:4px}
+.jos-order-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.jos-order-actions .btn{min-height:42px;flex:1 1 auto}
+.jos-order-card .notice{font-size:11px;line-height:1.55}
+@media(max-width:380px){.jos-order-card{padding:13px!important}.jos-order-summary{grid-template-columns:1fr}.jos-order-income{padding:10px 0 0;border-left:0;border-top:1px solid #d5e8da}.jos-order-income strong{font-size:16px}}
+</style>
+</head><body>
 <div id="josMitraVerifyPopup" role="dialog" aria-modal="true" aria-labelledby="josMitraVerifyTitle">
   <div class="verify-card">
     <div class="verify-icon">📩</div>
@@ -500,7 +531,7 @@ function orderCard(o,buttons=''){
  const fee=o.upah_mitra==null?'Belum ditetapkan':rupiah(o.upah_mitra);
  const quota=getOrderMitraCount(o),joined=Number(o._joinedCount??o.jumlah_mitra_bergabung??0);
  const role=o._isCoordinator===true?'<span class="badge green">Koordinator</span>':o._isMember?'<span class="badge">Anggota tim</span>':'';
- const teamNames=(o._teamNames||[]).length?'<div class="meta" style="margin-top:5px"><b>Anggota tim:</b> '+o._teamNames.map(n=>esc(n)).join(', ')+'</div>':'';
+ const teamNames=(o._teamNames||[]).length?'<div class="jos-order-team"><b>👥 Anggota tim</b><div>'+o._teamNames.map(n=>esc(n)).join(', ')+'</div></div>':'';
  const evidence=(o._evidence||[]).length?'<div class="evidence-box"><b>Timeline bukti tim</b>'+o._evidence.map(e=>'<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><b>'+esc(e.tahap)+'</b><div class="meta">'+esc(e.nama_mitra)+' • '+esc(e.created_at?new Date(e.created_at).toLocaleString('id-ID'):'')+'</div>'+(e.catatan?'<div class="meta">'+esc(e.catatan)+'</div>':'')+(e.foto_url?'<a href="'+esc(e.foto_url)+'" target="_blank" rel="noopener"><img src="'+esc(e.foto_url)+'" alt="Bukti '+esc(e.tahap)+'" style="display:block;width:100%;max-height:220px;object-fit:contain;border-radius:9px;margin-top:6px;background:#f4f8fc"></a>':'')+'</div>').join('')+'</div>':'';
  const feePayment=o._feePayout?'<div class="notice" style="margin-top:10px"><b>Fee mitra:</b> ✅ Sudah dibayar • '+rupiah(o._feePayout.amount)+'<br><small>Referensi: '+esc(o._feePayout.transfer_reference)+' • '+esc(new Date(o._feePayout.paid_at).toLocaleString('id-ID'))+'</small></div>':'<div class="notice warn" style="margin-top:10px"><b>Fee mitra:</b> Belum dibayar</div>';
  const rhPayment=o._sourceApp==='RUSH HOUR'?'<div class="notice '+(o.payment_status==='paid'?'':'warn')+'" style="margin-top:10px"><b>Pembayaran RUSH HOUR:</b> '+(o.payment_status==='paid'?'✅ Pembayaran Terverifikasi':'Menunggu verifikasi pembayaran pelanggan.')+'</div>':'';
@@ -508,9 +539,18 @@ function orderCard(o,buttons=''){
  const gpsNote=(gpsStatus.includes('perjalanan')||gpsStatus.includes('menuju lokasi')||gpsStatus.includes('pengerjaan'))?'<div class="jos-gps-note" id="jos-gps-note-'+esc(o.id)+'">📍 GPS akan aktif saat perjalanan dimulai.</div>':'';
  const service=getMitraOrderService(o),note=getMitraOrderNote(o),schedule=getMitraOrderSchedule(o);
  const customerPhotoUrl=getMitraCustomerPhotoUrl(o);
- const customerPhotoLink=customerPhotoUrl?'<br><b>Foto pelanggan:</b> <a href="'+esc(customerPhotoUrl)+'" target="_blank" rel="noopener noreferrer">🔗 Buka foto pelanggan</a>':'';
- const progress=joined>0?'<br><b>Mitra bergabung:</b> '+joined+'/'+quota:'';
- return '<article class="order" data-order-gps="'+esc(o.id)+'">'+(o._sourceApp==='RUSH HOUR'?josRushHourTag():'')+'<div class="meta" style="font-size:12px;line-height:1.9;color:var(--ink)"><b>Kode:</b> '+esc(o.kode_order||'-')+'<br><b>Status:</b> '+esc(o.status||'-')+'<br>'+(role?'<b>Peran:</b> '+role+'<br>':'')+'<b>Nama:</b> '+esc(o.nama_pelanggan||'-')+'<br><b>Alamat:</b> '+esc(o.alamat||'-')+'<br><a class="jos-google-maps-order-link" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(o.alamat||'')+'&travelmode=driving" target="_blank" rel="noopener">📍 Lihat alamat di peta</a><br><b>Detail pekerjaan:</b> '+esc(service)+'<br><b>Note:</b> '+esc(note)+customerPhotoLink+'<br><b>Waktu pengerjaan:</b> '+esc(schedule)+'<br><b>Jumlah mitra:</b> '+quota+' orang'+progress+'<br><b>Pendapatan yang diterima:</b> '+esc(fee)+'</div>'+teamNames+feePayment+rhPayment+evidence+gpsNote+buttons+'</article>';
+ const customerPhotoLink=customerPhotoUrl?'<a class="jos-order-photo" href="'+esc(customerPhotoUrl)+'" target="_blank" rel="noopener noreferrer">🔗 Lihat foto pelanggan</a>':'';
+ const progress=joined>0?'<span class="jos-order-progress">Mitra bergabung '+joined+'/'+quota+'</span>':'';
+ const mapUrl='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(o.alamat||'')+'&travelmode=driving';
+ return '<article class="order jos-order-card" data-order-gps="'+esc(o.id)+'">'+(o._sourceApp==='RUSH HOUR'?josRushHourTag():'')+
+ '<div class="jos-order-top"><div><span class="jos-order-kicker">KODE PESANAN</span><strong>'+esc(o.kode_order||'-')+'</strong></div><span class="jos-order-status">'+esc(o.status||'-')+'</span></div>'+
+ (role?'<div class="jos-order-role">'+role+'</div>':'')+
+ '<div class="jos-order-section"><div class="jos-order-section-title">🛠️ LAYANAN</div><div class="jos-order-service">'+esc(service)+'</div><div class="jos-order-time">🗓️ '+esc(schedule)+'</div></div>'+
+ '<div class="jos-order-section"><div class="jos-order-section-title">📍 LOKASI PEKERJAAN</div><div class="jos-order-address">'+esc(o.alamat||'-')+'</div><a class="jos-order-map" href="'+mapUrl+'" target="_blank" rel="noopener">Buka lokasi di Google Maps ↗</a></div>'+
+ '<div class="jos-order-section"><div class="jos-order-section-title">👤 PELANGGAN</div><div class="jos-order-value">'+esc(o.nama_pelanggan||'-')+'</div>'+(customerPhotoLink?'<div>'+customerPhotoLink+'</div>':'')+'</div>'+
+ '<div class="jos-order-section"><div class="jos-order-section-title">📝 CATATAN</div><div class="jos-order-note">'+esc(note||'Tidak ada catatan')+'</div></div>'+
+ '<div class="jos-order-summary"><div><span>KEBUTUHAN MITRA</span><strong>'+quota+' orang</strong>'+(progress?progress:'')+'</div><div class="jos-order-income"><span>PENDAPATAN DITERIMA</span><strong>'+esc(fee)+'</strong></div></div>'+
+ teamNames+feePayment+rhPayment+evidence+gpsNote+'<div class="jos-order-actions">'+buttons+'</div></article>';
 }
 async function loadAvailable(){
  const box=$('availableList');box.innerHTML='<div class="sub jos-loading-state" role="status">Memuat pesanan...</div>';

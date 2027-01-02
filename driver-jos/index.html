@@ -307,6 +307,20 @@ async function loadApp(user){
 }
 
 let driverOrdersCache={available:[],current:[],history:[]};
+let driverOrderSnapshotReady=false;
+let driverSeenAvailableOrderIds=new Set();
+let driverOrderSoundPlaying=false;
+function playDriverNewOrderTone(){
+ if(driverOrderSoundPlaying)return;
+ try{
+  const audio=new Audio('../jos-order-alert.mp3?v=20270102-clear');
+  audio.volume=1;audio.preload='auto';audio.setAttribute('playsinline','');
+  driverOrderSoundPlaying=true;
+  audio.onended=()=>{driverOrderSoundPlaying=false};
+  audio.onerror=()=>{driverOrderSoundPlaying=false};
+  audio.play().catch(()=>{driverOrderSoundPlaying=false});
+ }catch(error){driverOrderSoundPlaying=false;console.warn('Nada pesanan Driver:',error)}
+}
 let driverNotificationsCache=[];
 let driverAccountStatus='pending';
 function moneyRp(value){return 'Rp'+Number(value||0).toLocaleString('id-ID')}
@@ -375,6 +389,13 @@ async function loadDriverOrders(){
    db.from('driver_orders').select(safeFields).eq('assigned_driver_id',currentDriverUser.id).in('status',['completed','cancelled']).order('created_at',{ascending:false})
   ]);
   if(a.error)throw a.error;if(c.error)throw c.error;if(h.error)throw h.error;
+  const latestAvailable=a.data||[];
+  if(driverOrderSnapshotReady){
+   const hasNewOrder=latestAvailable.some(order=>!driverSeenAvailableOrderIds.has(order.id));
+   if(hasNewOrder)playDriverNewOrderTone();
+  }
+  driverSeenAvailableOrderIds=new Set(latestAvailable.map(order=>order.id));
+  driverOrderSnapshotReady=true;
   const privateIds=[...(c.data||[]),...(h.data||[])].map(o=>o.id);
   let privateRows=[];
   if(privateIds.length){
@@ -575,6 +596,13 @@ async function enableDriverNotifications(){
 }
 document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===btn));document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x.id!==btn.dataset.page));if(btn.dataset.page==="inbox")loadDriverNotifications();if(["availableOrders","currentOrders","history"].includes(btn.dataset.page))loadDriverOrders();if(btn.dataset.page==="history"){const now=new Date();driverHistorySelectedDate=driverDateKey(now);driverHistorySelectedMonth=driverHistorySelectedDate.slice(0,7);renderDriverHistory();}window.scrollTo({top:0,behavior:"smooth"})}));
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session)await loadApp(session.user);else showAuth("login");db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){$("appPanel").classList.add("hidden");$("bottomNav").classList.add("hidden");$("authPanel").classList.remove("hidden")}})})();
+// Periksa daftar pesanan secara berkala saat dashboard Driver terbuka.
+let driverOrderPollBusy=false;
+setInterval(async()=>{
+ if(!currentDriverUser||driverOrderPollBusy)return;
+ driverOrderPollBusy=true;
+ try{await loadDriverOrders()}finally{driverOrderPollBusy=false}
+},15000);
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("../service-worker.js?v=jos-driver-production-1",{scope:"../",updateViaCache:"none"}).then(reg=>reg.update()).catch(e=>console.warn("SW JOS Driver:",e)));
 </script>
 </body></html>

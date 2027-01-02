@@ -1121,22 +1121,12 @@ function setMitraNotifyMessage(text,bad=false){
   el.textContent=text;el.classList.toggle('err',bad);
 }
 async function playNotificationTone(){
-  const settings=getMitraNotifySettings();
   try{
-    let audio;
-    let url;
-    if(settings.tone==='custom'){
-      const saved=await getMitraAudio();
-      if(!saved?.blob){setMitraNotifyMessage('Pilih dan simpan file audio terlebih dahulu.',true);return;}
-      url=URL.createObjectURL(saved.blob);
-    }else{
-      url=new URL('./jos-order-alert.mp3',window.location.href).href;
-    }
-    audio=new Audio(url);
+    const url=new URL('./jos-order-alert.mp3?v=20270102-clear',window.location.href).href;
+    const audio=new Audio(url);
     audio.volume=1.0;
     audio.preload='auto';
     audio.setAttribute('playsinline','');
-    audio.onended=()=>{if(settings.tone==='custom')URL.revokeObjectURL(url);};
     await audio.play();
   }catch(e){
     setMitraNotifyMessage('Nada notifikasi tidak dapat diputar. Periksa volume HP.',true);

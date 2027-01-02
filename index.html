@@ -499,7 +499,8 @@ function getMitraOrderNote(o){
  if(String(direct).trim()){
   let value=String(direct).trim();
   value=value.replace(/^\s*(?:catatan(?: pelanggan)?|rincian|note|instruksi(?: pelanggan)?)\s*:\s*/i,'');
-  value=value.split(/\s*[|•]\s*(?:harga pelanggan|potongan\s*JOS|fee bersih\s*mitra|total pelanggan|foto(?:\/video)?(?: area kerja)?)\s*:/i)[0].trim();
+  // Hanya tampilkan catatan pelanggan; rincian tarif/administrasi bukan bagian catatan.
+  value=value.split(/\s*[|•]\s*(?:rincian|harga pelanggan|potongan\s*JOS|fee bersih\s*mitra|total pelanggan|foto(?:\/video)?(?: area kerja)?)\s*:/i)[0].trim();
   return value||'-';
  }
  return '-';

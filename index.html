@@ -184,6 +184,8 @@ body{padding-bottom:0!important}
 .jos-order-time{margin-top:6px;font-size:12px;line-height:1.5;color:#52665a}
 .jos-order-address,.jos-order-note{font-size:12px;line-height:1.65;color:#344b3d;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
 .jos-order-map{display:inline-flex;margin-top:9px;padding:7px 10px;border-radius:9px;background:#eef8f1;color:#137342;text-decoration:none;font-size:11px;font-weight:850}
+.jos-order-map-links{display:flex;flex-wrap:wrap;gap:8px}
+.jos-order-map-links .jos-order-map{margin-top:0}
 .jos-order-value{font-size:13px;font-weight:750;color:#233d2e}
 .jos-order-photo{display:inline-block;margin-top:7px;color:#167b49;font-size:11px;font-weight:750;text-decoration:none}
 .jos-order-summary{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:10px;margin-top:13px;padding:13px;border-radius:13px;background:#f0f8f2}
@@ -493,13 +495,12 @@ function getMitraOrderService(o){
 }
 function getMitraOrderNote(o){
  const d=String(o.deskripsi||o.detail_pesanan||o.detail||o.deskripsi_pesanan||'').trim();
- const noteMatch=d.match(/(?:^|[|•]\s*)catatan(?: pelanggan)?\s*:\s*([\s\S]*?)(?=\s*[|•]\s*(?:rincian\s*:\s*Rp|harga pelanggan\s*:|potongan\s*JOS|fee bersih\s*mitra\s*:|total pelanggan\s*:|foto(?:\/video)?(?: area kerja)?\s*:|lampiran\s*:|attachment\s*:)|$)/i);
+ const noteMatch=d.match(/(?:^|[|•]\s*)catatan(?: pelanggan)?\s*:\s*([\s\S]*?)(?=\s*[|•]\s*(?:rincian\s*:|harga pelanggan\s*:|potongan\s*JOS|fee bersih\s*mitra\s*:|total pelanggan\s*:|foto(?:\/video)?(?: area kerja)?\s*:|lampiran\s*:|attachment\s*:)|$)/i);
  if(noteMatch&&noteMatch[1].trim())return noteMatch[1].trim().replace(/\s*[|•]\s*$/,'');
- const direct=o.rincian_pekerjaan||o.catatan_pelanggan||o.catatan||o.note||o.notes||o.instruksi_pelanggan||o.instruksi||o.keterangan||'';
+ const direct=o.catatan_pelanggan||o.catatan||o.note||o.notes||o.instruksi_pelanggan||o.instruksi||o.keterangan||'';
  if(String(direct).trim()){
   let value=String(direct).trim();
-  value=value.replace(/^\s*(?:catatan(?: pelanggan)?|rincian|note|instruksi(?: pelanggan)?)\s*:\s*/i,'');
-  // Hanya tampilkan catatan pelanggan; rincian tarif/administrasi bukan bagian catatan.
+  value=value.replace(/^\s*(?:catatan(?: pelanggan)?|note|instruksi(?: pelanggan)?)\s*:\s*/i,'');
   value=value.split(/\s*[|•]\s*(?:rincian|harga pelanggan|potongan\s*JOS|fee bersih\s*mitra|total pelanggan|foto(?:\/video)?(?: area kerja)?)\s*:/i)[0].trim();
   return value||'-';
  }
@@ -542,12 +543,16 @@ function orderCard(o,buttons=''){
  const customerPhotoUrl=getMitraCustomerPhotoUrl(o);
  const customerPhotoLink=customerPhotoUrl?'<a class="jos-order-photo" href="'+esc(customerPhotoUrl)+'" target="_blank" rel="noopener noreferrer">🔗 Lihat foto pelanggan</a>':'';
  const progress=joined>0?'<span class="jos-order-progress">Mitra bergabung '+joined+'/'+quota+'</span>':'';
- const mapUrl='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(o.alamat||'')+'&travelmode=driving';
+ const rawAddress=String(o.alamat||'').trim();
+ const mapUrls=(rawAddress.match(/https?:\/\/maps\.app\.goo\.gl\/[^\s|]+/gi)||[]).map(u=>u.replace(/[),.;]+$/,''));
+ const addressLinks=mapUrls.length>1
+  ?'<div class="jos-order-map-links"><a class="jos-order-map" href="'+esc(mapUrls[0])+'" target="_blank" rel="noopener">📍 Lihat alamat awal ↗</a><a class="jos-order-map" href="'+esc(mapUrls[1])+'" target="_blank" rel="noopener">📍 Lihat alamat tujuan ↗</a></div>'
+  :'<a class="jos-order-map" href="'+esc(mapUrls[0]||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(rawAddress)))+'" target="_blank" rel="noopener">📍 Lihat alamat ↗</a>';
  return '<article class="order jos-order-card" data-order-gps="'+esc(o.id)+'">'+(o._sourceApp==='RUSH HOUR'?josRushHourTag():'')+
  '<div class="jos-order-top"><div><span class="jos-order-kicker">KODE PESANAN</span><strong>'+esc(o.kode_order||'-')+'</strong></div><span class="jos-order-status">'+esc(o.status||'-')+'</span></div>'+
  (role?'<div class="jos-order-role">'+role+'</div>':'')+
  '<div class="jos-order-section"><div class="jos-order-section-title">🛠️ LAYANAN</div><div class="jos-order-service">'+esc(service)+'</div><div class="jos-order-time">🗓️ '+esc(schedule)+'</div></div>'+
- '<div class="jos-order-section"><div class="jos-order-section-title">📍 LOKASI PEKERJAAN</div><div class="jos-order-address">'+esc(o.alamat||'-')+'</div><a class="jos-order-map" href="'+mapUrl+'" target="_blank" rel="noopener">Buka lokasi di Google Maps ↗</a></div>'+
+ '<div class="jos-order-section"><div class="jos-order-section-title">📍 LOKASI PEKERJAAN</div>'+addressLinks+'</div>'+
  '<div class="jos-order-section"><div class="jos-order-section-title">👤 PELANGGAN</div><div class="jos-order-value">'+esc(o.nama_pelanggan||'-')+'</div>'+(customerPhotoLink?'<div>'+customerPhotoLink+'</div>':'')+'</div>'+
  '<div class="jos-order-section"><div class="jos-order-section-title">📝 CATATAN</div><div class="jos-order-note">'+esc(note||'Tidak ada catatan')+'</div></div>'+
  '<div class="jos-order-summary"><div><span>KEBUTUHAN MITRA</span><strong>'+quota+' orang</strong>'+(progress?progress:'')+'</div><div class="jos-order-income"><span>PENDAPATAN DITERIMA</span><strong>'+esc(fee)+'</strong></div></div>'+

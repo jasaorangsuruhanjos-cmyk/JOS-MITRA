@@ -32,9 +32,22 @@ jobs:
           java-version: '17'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-      - name: Build APK
+      - name: Prepare permanent signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64" || (echo "Missing ANDROID_KEYSTORE_BASE64 repository secret" && exit 1)
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/jos-mitra-upload.jks"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/jos-mitra-upload.jks" >> "$GITHUB_ENV"
+      - name: Build signed APK
         working-directory: android-app
-        run: gradle --no-daemon assembleDebug
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_PASSWORD" && test -n "$ANDROID_KEY_ALIAS" && test -n "$ANDROID_KEY_PASSWORD"
+          gradle --no-daemon assembleDebug
       - name: Rename APK
         run: cp android-app/app/build/outputs/apk/debug/app-debug.apk jos-mitra.apk
       - name: Upload APK artifact
@@ -50,9 +63,3 @@ jobs:
           gh release view latest >/dev/null 2>&1 || gh release create latest --title "JOS Mitra Android" --notes "APK resmi JOS Mitra."
           gh release delete-asset latest app-debug.apk --yes || true
           gh release upload latest jos-mitra.apk --clobber
-
-# Trigger refreshed APK build
-
-# Rebuild after installing the updated JOS order notification audio
-
-# Rebuild with separated new-order and standard Android notification channels
